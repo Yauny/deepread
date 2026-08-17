@@ -11,9 +11,9 @@
 
 | 维度 | 策略 |
 |------|------|
-| 自动化范围 | **只测 `js/store.js`**（纯业务逻辑，无 DOM 依赖） |
-| UI 测试 | MVP 不做自动化（零依赖约束）；以**手工验收清单**兜底 |
-| 运行方式 | `node --test test/`（Node ≥18 内置，零依赖） |
+| 自动化范围 | **只测 `frontend/src/store/store.ts`**（纯业务逻辑，无 DOM 依赖） |
+| UI 测试 | MVP 不做自动化；以**手工验收清单**兜底 |
+| 运行方式 | `npm test`（= `vitest run`，Vite 生态，Node 环境） |
 | 存储隔离 | 测试使用**内存假 localStorage**（`Map` 实现），不污染真实存储 |
 | 时钟隔离 | store 接受 `now()` 注入，测试用固定/可推进的假时钟，保证可重复 |
 
@@ -22,7 +22,7 @@
 ```
         ▲  手工验收（UI 文案/交互，PRD 第九章清单）
        / \
-      /   \    单元测试（store.js 业务规则，node:test）
+      /   \    单元测试（store.ts 业务规则，Vitest）
      /_____\
 ```
 
@@ -58,16 +58,16 @@ function createFakeClock(isoStart = '2026-08-16T00:00:00.000Z') {
 
 ### 2.3 store 初始化约定
 
-```javascript
-import { createStore } from '../js/store.js';
+```typescript
+import { createStore } from './src/store/store';
 const store = createStore({ storage: fakeStorage, now: clock.now });
 ```
 
-> 要求 store.js 将 `createStore` 作为具名导出，且不引用 `window/document/localStorage` 全局（通过参数注入），这是可测性的硬性契约（见 tech-selection §3.5）。
+> 要求 `frontend/src/store/store.ts` 将 `createStore` 作为具名导出，且不引用 `window/document/localStorage` 全局（通过参数注入），这是可测性的硬性契约（见 tech-selection §3.5）。测试文件位置：`frontend/src/store/store.test.ts`。
 
 ---
 
-## 3. 单元测试用例清单（store.test.mjs）
+## 3. 单元测试用例清单（store.test.ts）
 
 > 每个用例标注优先级：P0 = 核心流程必须测；P1 = 重要但可后补。
 
@@ -178,18 +178,18 @@ const store = createStore({ storage: fakeStorage, now: clock.now });
 ## 5. 运行与 CI
 
 ```bash
-npm test        # = node --test test/
+npm test        # = vitest run
 ```
 
-- 本地：`node --test test/` 即可，无需安装任何依赖；
-- CI（可选，GitHub Actions）：`actions/setup-node@v4` + `npm test`，仅需 Node ≥ 18；
+- 本地（在 `frontend/` 下）：`npm test` 即可，无需额外配置（frontend/vite.config.ts 内联 test 配置）；
+- CI（可选，GitHub Actions）：`actions/setup-node@v4` + `npm ci` + `npm test`，仅需 Node ≥ 18；
 - 测试通过标准：全部用例 P0 通过 + P1 尽量通过（P1 未过需说明理由）。
 
 ---
 
 ## 6. 测试数据示例（用例 B5/R2 的种子数据）
 
-```javascript
+```typescript
 const clock = createFakeClock('2026-08-16T00:00:00.000Z');
 const store = createStore({ storage: createFakeStorage(), now: clock.now });
 
@@ -206,4 +206,4 @@ clock.advance(3 * 86400000);
 
 ---
 
-*实现顺序建议：先写 store.js + 测试（TDD 于核心规则），再写 UI。任务拆解见 `docs/task-breakdown.md`。*
+*实现顺序建议：先写 store.ts + 测试（TDD 于核心规则），再写 UI。任务拆解见 `docs/task-breakdown.md`。*

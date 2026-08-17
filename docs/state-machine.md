@@ -191,4 +191,4 @@ resolveStuckPoint(id, answer) ──►  { status: 'resolved', answer, resolvedA
 
 ---
 
-*本状态机是 store.js 实现的唯一业务依据；所有规则在 store 层强制，UI 仅做展示与调用。*
+*本状态机是 store.ts（frontend/src/store/store.ts）实现的唯一业务依据；所有规则在 store 层强制，UI 仅做展示与调用。*

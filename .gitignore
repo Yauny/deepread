@@ -1,4 +1,4 @@
-# 依赖（本项目零依赖，此文件为兜底）
+# 依赖
 node_modules/
 
 # 日志
@@ -12,6 +12,10 @@ Thumbs.db
 .vscode/
 *.swp
 
-# 部署产物（如用 Vercel 输出目录）
+# 构建产物
 dist/
-.out/
+*.tsbuildinfo
+server/dist/
+
+# 环境配置（含数据库密码）
+server/.env

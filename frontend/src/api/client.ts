@@ -1,0 +1,132 @@
+/* ============================================================
+ * src/api/client.ts —— API 客户端（fetch 封装）
+ * 契约：docs/api-design.md
+ * baseURL：import.meta.env.VITE_API_BASE（默认 /api，走 Vite proxy）
+ * 业务错误：非 2xx 时抛 ApiError { code, message }
+ * ============================================================ */
+
+export interface ApiErrorShape {
+  code: string
+  message: string
+}
+
+export class ApiError extends Error {
+  code: string
+  status: number
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+const BASE = import.meta.env.VITE_API_BASE ?? '/api'
+
+async function request<T>(
+  path: string,
+  options: { method?: string; body?: unknown } = {},
+): Promise<T> {
+  const { method = 'GET', body } = options
+  let res: Response
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method,
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new ApiError(0, 'NETWORK', '无法连接服务器，请确认后端已启动')
+  }
+
+  if (res.status === 204) return undefined as T
+
+  let data: unknown = null
+  const text = await res.text()
+  if (text) {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      data = null
+    }
+  }
+
+  if (!res.ok) {
+    const err = (data as { error?: ApiErrorShape })?.error
+    throw new ApiError(res.status, err?.code ?? 'UNKNOWN', err?.message ?? `请求失败(${res.status})`)
+  }
+  return data as T
+}
+
+export const api = {
+  // 书籍
+  listBooks: (status?: string) =>
+    request<{ items: import('../store/types').Book[] }>(
+      `/books${status ? `?status=${encodeURIComponent(status)}` : ''}`,
+    ),
+  addBook: (input: { title: string; author?: string }) =>
+    request<import('../store/types').Book>('/books', { method: 'POST', body: input }),
+  getBookDetail: (id: string) =>
+    request<import('../store/types').BookDetail>(`/books/${id}`),
+  hardDeleteBook: (id: string) =>
+    request<void>(`/books/${id}`, { method: 'DELETE' }),
+  enterBook: (id: string) =>
+    request<{ book: import('../store/types').Book; warning: 'LIMIT' | null }>(
+      `/books/${id}/enter`,
+      { method: 'POST' },
+    ),
+  abandonBook: (id: string, reason?: string) =>
+    request<import('../store/types').Book>(`/books/${id}/abandon`, { method: 'POST', body: { reason } }),
+  restoreBook: (id: string) =>
+    request<import('../store/types').Book>(`/books/${id}/restore`, { method: 'POST' }),
+
+  // 层
+  saveLayer: (bookId: string, layer: number, content: string) =>
+    request<{ layer: import('../store/types').Layer; book: import('../store/types').Book }>(
+      `/books/${bookId}/layers/${layer}`,
+      { method: 'PUT', body: { content, action: 'save' } },
+    ),
+  completeLayer: (bookId: string, layer: number) =>
+    request<{ layer: import('../store/types').Layer; book: import('../store/types').Book }>(
+      `/books/${bookId}/layers/${layer}`,
+      { method: 'PUT', body: { action: 'complete' } },
+    ),
+
+  // 闪回
+  listRecalls: (bookId: string) =>
+    request<{ completed: import('../store/types').Recall[]; nextDue: import('../store/types').RecallNextDue | null }>(
+      `/books/${bookId}/recalls`,
+    ),
+  submitRecall: (bookId: string, example: string) =>
+    request<import('../store/types').Recall>(`/books/${bookId}/recalls`, {
+      method: 'POST',
+      body: { example },
+    }),
+
+  // 卡住点
+  addStuckPoint: (bookId: string, input: { layer: number; location?: string; question: string }) =>
+    request<import('../store/types').StuckPoint>(`/books/${bookId}/stuck-points`, {
+      method: 'POST',
+      body: input,
+    }),
+  resolveStuckPoint: (id: string, answer?: string) =>
+    request<import('../store/types').StuckPoint>(`/stuck-points/${id}`, {
+      method: 'PATCH',
+      body: { answer },
+    }),
+
+  // 看板
+  dashboard: () => request<import('../store/types').Dashboard>(`/dashboard`),
+
+  // 导入导出 / 重置
+  exportData: () => request<import('../store/types').ExportPayload>(`/export`),
+  importData: (payload: unknown) =>
+    request<{ imported: number; ignored: number; message: string }>('/import', {
+      method: 'POST',
+      body: payload,
+    }),
+  resetAll: () => request<void>('/reset', { method: 'POST' }),
+}
+
+export { BASE }

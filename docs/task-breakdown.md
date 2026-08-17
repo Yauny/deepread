@@ -9,10 +9,10 @@
 
 ## 1. 拆解原则
 
-- **先数据层后 UI**：所有业务规则集中在 `js/store.js`，先用测试钉死规则，再写界面；
+- **先数据层后 UI**：所有业务规则集中在 `frontend/src/store/store.ts`，先用测试钉死规则，再写界面；
 - **每项任务含验收标准**：完成 = 标准逐条满足；
 - **与 PRD 排期对齐**：Day1-Day5 结构不变，拆到可独立交付的最小粒度；
-- **测试驱动**：store.js 每完成一组方法即补对应用例（用例清单见 `docs/test-plan.md`）。
+- **测试驱动**：store.ts 每完成一组方法即补对应用例（用例清单见 `docs/test-plan.md`）。
 
 ---
 
@@ -20,11 +20,11 @@
 
 | 阶段 | 任务 | 产出文件 | 预估 |
 |------|------|----------|------|
-| Day 1 | 脚手架 + 数据层 + 书籍 CRUD + 书库页 | store.js / test / views/books.js / bookAdd.js | 4h |
-| Day 2 | 五层阅读界面 + 状态流转 | bookDetail.js / store.js（层） | 5h |
-| Day 3 | 闪回机制 + 教出层 | store.js（闪回）/ bookDetail.js | 4h |
-| Day 4 | 首页看板 + 卡住点 + 成果页 + 设置页 | home.js / bookDetail.js / settings.js | 5h |
-| Day 5 | UI 打磨 + 文案校对 + 全量测试 | style.css / 各视图 | 3h |
+| Day 1 | 脚手架 + 数据层 + 书籍 CRUD + 书库页 | frontend/src/store/store.ts / store.test.ts / views/BooksView.vue / views/BookAddView.vue | 4h |
+| Day 2 | 五层阅读界面 + 状态流转 | BookDetailView.vue / store.ts（层） | 5h |
+| Day 3 | 闪回机制 + 教出层 | store.ts（闪回）/ BookDetailView.vue | 4h |
+| Day 4 | 首页看板 + 卡住点 + 成果页 + 设置页 | HomeView.vue / BookDetailView.vue / SettingsView.vue | 5h |
+| Day 5 | UI 打磨 + 文案校对 + 全量测试 | styles/main.css / 各视图 | 3h |
 | **合计** | | | **约 21h** |
 
 ---
@@ -35,10 +35,10 @@
 
 | # | 任务 | 产出 | 验收标准 |
 |---|------|------|----------|
-| 0.1 | 目录结构 + 占位文件 | index.html / css / js / test / docs | 目录与 PRD 第十章一致；`npm test` 可运行（初始空测试） |
+| 0.1 | 工程配置 + 目录结构 | frontend/（vite.config.ts / tsconfig / src 骨架） | 目录与 tech-selection §2.2 一致；`frontend` 下 `npm run dev` 可启动；`npm test` 可运行（冒烟测试） |
 | 0.2 | package.json / .gitignore / README | 同上 | `npm test` 通过；README 含启动说明 |
 
-### 3.2 store.js 核心骨架
+### 3.2 store.ts 核心骨架
 
 | # | 任务 | 验收标准（对应测试用例） |
 |---|------|--------------------------|
@@ -56,7 +56,7 @@
 | 1.7 | `/books` 四 Tab 列表（深读中/待开始/已读透/已放弃） | Tab 切换正确；深读中优先显示逾期橙色警告（U12） |
 | 1.8 | 添加书籍页 `/books/add` | 书名必填校验；满 3 本拦截提示（U3） |
 | 1.9 | 放弃/恢复/彻底删除交互 | U13/U14 通过 |
-| 1.10 | 底部导航 + 路由接通 | 五个路由均可到达 |
+| 1.10 | 侧边栏/底部导航 + 路由接通 | 五个路由均可到达 |
 
 ---
 

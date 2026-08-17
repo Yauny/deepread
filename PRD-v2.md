@@ -351,29 +351,52 @@
 
 | 项目 | 要求 |
 |---|---|
-| 前端框架 | **原生 JS（零依赖）**，已与用户确认 |
-| 数据存储 | localStorage，无需后端 |
-| 路由 | Hash 路由（#/books/:id），静态托管无需服务器配置 |
-| 响应式 | 移动端优先，桌面端自适应 |
-| 外部依赖 | 零依赖（无构建步骤） |
-| 部署 | 纯静态，可部署在 Vercel/Netlify/GitHub Pages |
+| 前端框架 | **Vue 3 + Vite + TypeScript**（2026-08 升级，见下方修订记录） |
+| UI 组件库 | **Element Plus**（zh-cn），主题覆盖为暖纸色 |
+| 后端 | **Spring Boot 3 + MyBatis-Plus + Java 17（Maven）**（2026-08 更新，见 A6） |
+| 数据库 | **MySQL 8**（`db/schema.sql`，2026-08 新增，见 A5） |
+| 路由 | vue-router Hash 模式（#/books/:id），静态托管无需服务器配置 |
+| 响应式 | **PC 为主，移动端响应式兼容**（2026-08 调整） |
+| 构建 | Vite 构建（dev / build），产物纯静态 |
+| 测试 | Vitest（前端）+ JUnit 5（后端 service） |
+| 部署 | 前后端分离：前端纯静态 + Spring Boot 服务 |
 
-**文件结构（约 10 个文件）：**
+**文件结构（Vue 3 工程，详见 `docs/tech-selection.md` §2.2）：**
 
 ```
-index.html                入口壳（顶部栏 + 底部导航 + #app 挂载点）
-css/style.css             移动优先样式（暖纸色阅读风）
-js/store.js               数据层：localStorage + 全部业务规则
-js/ui.js                  工具：toast / 弹窗 / HTML 转义 / 日期格式化
-js/router.js              Hash 路由
-js/views/home.js          首页看板
-js/views/books.js         书库
-js/views/bookAdd.js       添加书籍
-js/views/bookDetail.js    书籍详情（五层 + 闪回 + 卡住点 + 成果页）
-js/views/settings.js      设置
-js/app.js                 启动入口
-test/store.test.mjs       Node 单元测试（验证业务逻辑：状态流转/闪回计时/3本上限）
+deepread/
+├── frontend/                前端工程（Vue 3 + Vite）
+│   ├── index.html           Vite 入口壳（#app 挂载点）
+│   ├── vite.config.ts       Vite + Vitest 配置
+│   ├── package.json         前端依赖与脚本（dev/build/test）
+│   └── src/
+│       ├── main.ts          入口：挂载 Element Plus + router
+│       ├── App.vue          根组件
+│       ├── components/      AppLayout.vue（PC 侧边栏 + 移动底部导航）
+│       ├── router/index.ts  Hash 路由（5 路由）
+│       ├── store/           数据层（types.ts / store.ts / store.test.ts）
+│       ├── styles/main.css  暖纸色设计令牌 + EP 主题覆盖
+│       └── views/           五个视图（Home/Books/BookAdd/BookDetail/Settings）
+├── server/                  后端工程（Spring Boot，见 server/README.md）
+├── db/schema.sql            MySQL 建表脚本
+├── docs/                   设计文档
+└── PRD-v2.md               本文档
 ```
+
+---
+
+## 十A、技术约束修订记录（2026-08）
+
+| # | 变更 | 原要求 | 新要求 | 原因 |
+|---|------|--------|--------|------|
+| A1 | 技术栈升级 | 原生 JS（零依赖） | **Vue 3 + Vite + TypeScript** | 产品负责人确认升级；开发效率与类型安全 |
+| A2 | 设备重心 | 移动端优先 | **PC 为主 + 移动端响应式兼容** | 产品负责人确认桌面端为主 |
+| A3 | UI 组件库 | 无 | **Element Plus** | 匹配 PC 为主定位 |
+| A4 | 测试框架 | node --test | **Vitest** | 随 Vite 生态统一 |
+| A5 | 架构形态 | 纯前端 + localStorage | **前后端分离：Node.js + Express + TS 后端 + MySQL 数据库** | 产品负责人确认引入后端与数据库（见 `docs/api-design.md`、`db/schema.sql`） |
+| A6 | 后端技术栈 | Node.js + Express + TS | **Spring Boot 3 + MyBatis-Plus + Java 17（Maven）** | 产品负责人确认改用标准 Spring 框架；API 契约与数据库设计不变 |
+
+> 产品功能语义（四层/闪回/卡住点/读透判定等）不受上述技术变更影响，仍以本文档第二至九章为准。
 
 ---
 
