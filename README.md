@@ -6,7 +6,7 @@ AI 时代替我们思考，短视频夺走了我们的专注力。"深读"不是
 
 ## 快速开始
 
-> 架构：前后端分离。前端 `frontend/`（Vue 3 + Vite）→ API → 后端 `server/`（Spring Boot）→ MySQL。
+> 架构：前后端分离。前端 `frontend/`（React 18 + Vite + Arco Design）→ API → 后端 `server/`（Spring Boot）→ MySQL。
 
 ```bash
 # ---- 1. 后端（需要 JDK 17 + Maven + MySQL 8，见 server/README.md）----
@@ -27,9 +27,9 @@ npm run dev                  # http://localhost:5173 （/api 自动代理到 300
 
 | 项 | 选型 |
 |----|------|
-| 前端 | **Vue 3 + Vite + TypeScript（strict）** |
-| UI | **Element Plus**（zh-cn，暖纸色主题覆盖） |
-| 路由 | vue-router 4 Hash 模式（`#/books/:id`） |
+| 前端 | **React 18 + Vite + TypeScript（strict）** |
+| UI | **Arco Design**（zh-CN，暖纸色主题覆盖） |
+| 路由 | react-router 6 Hash 模式（`#/books/:id`） |
 | 后端 | **Spring Boot 3 + MyBatis-Plus + Java 17**（`server/`） |
 | 数据库 | **MySQL 8**（`db/schema.sql`） |
 | 测试 | Vitest（前端）+ JUnit 5（后端） |
@@ -42,15 +42,15 @@ npm run dev                  # http://localhost:5173 （/api 自动代理到 300
 
 ```
 deepread/
-├── frontend/                前端工程（Vue 3 + Vite，独立 package.json）
+├── frontend/                前端工程（React 18 + Vite，独立 package.json）
 │   ├── index.html           Vite 入口壳（#app 挂载点）
 │   ├── package.json         前端依赖与脚本（dev/build/test）
 │   ├── vite.config.ts       Vite + Vitest 配置（/api 代理到 3000）
 │   ├── tsconfig*.json       前端 TypeScript 配置
 │   └── src/
-│       ├── main.ts          入口：挂载 Element Plus + router
+│       ├── main.tsx         入口：挂载 Arco Design + router
 │       ├── api/client.ts    API 客户端（fetch 封装 + 错误映射）
-│       ├── components/AppLayout.vue   PC 侧边栏 + 移动底部导航
+│       ├── components/AppLayout.tsx   PC 侧边栏 + 移动底部导航
 │       ├── router/index.ts  Hash 路由（5 路由 + 兜底）
 │       ├── store/           前端数据层（API 封装 + 类型）
 │       ├── styles/main.css  暖纸色设计令牌 + EP 主题覆盖
@@ -82,7 +82,7 @@ deepread/
 ## 当前状态
 
 - [x] 前置准备：技术选型、API 文档、数据库设计、状态机、测试计划（`docs/`）
-- [x] 技术栈：Vue 3 + Vite + TS + Element Plus（前端）/ Spring Boot 3 + MyBatis-Plus + Java 17（后端）
+- [x] 技术栈：React 18 + Vite + TS + Arco Design（前端）/ Spring Boot 3 + MyBatis-Plus + Java 17（后端）
 - [x] 后端 API 全部实现（19 端点，7 JUnit 单测通过，health 200）
 - [x] 前端全部视图实现（五层阅读/闪回/卡住点/看板/成果页/设置），6 单测通过，build 成功
 - [x] MySQL 8.4.9 已安装（Windows 服务 MySQL84 运行中），`deepread` 库 4 表已建

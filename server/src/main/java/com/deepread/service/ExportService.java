@@ -74,6 +74,7 @@ public class ExportService {
                 b.setId(id);
                 b.setTitle(title);
                 b.setAuthor(str(m.get("author")));
+                b.setCover(str(m.get("cover")));
                 b.setStatus(status);
                 b.setCurrentLayer(num(m.get("currentLayer"), 1));
                 b.setAbandonedReason(str(m.get("abandonedReason")));

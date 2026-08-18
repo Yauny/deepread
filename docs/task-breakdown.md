@@ -20,10 +20,10 @@
 
 | 阶段 | 任务 | 产出文件 | 预估 |
 |------|------|----------|------|
-| Day 1 | 脚手架 + 数据层 + 书籍 CRUD + 书库页 | frontend/src/store/store.ts / store.test.ts / views/BooksView.vue / views/BookAddView.vue | 4h |
-| Day 2 | 五层阅读界面 + 状态流转 | BookDetailView.vue / store.ts（层） | 5h |
-| Day 3 | 闪回机制 + 教出层 | store.ts（闪回）/ BookDetailView.vue | 4h |
-| Day 4 | 首页看板 + 卡住点 + 成果页 + 设置页 | HomeView.vue / BookDetailView.vue / SettingsView.vue | 5h |
+| Day 1 | 脚手架 + 数据层 + 书籍 CRUD + 书库页 | frontend/src/store/store.ts / store.test.ts / views/BooksView.tsx / views/BookAddView.tsx | 4h |
+| Day 2 | 五层阅读界面 + 状态流转 | BookDetailView.tsx / store.ts（层） | 5h |
+| Day 3 | 闪回机制 + 教出层 | store.ts（闪回）/ BookDetailView.tsx | 4h |
+| Day 4 | 首页看板 + 卡住点 + 成果页 + 设置页 | HomeView.tsx / BookDetailView.tsx / SettingsView.tsx | 5h |
 | Day 5 | UI 打磨 + 文案校对 + 全量测试 | styles/main.css / 各视图 | 3h |
 | **合计** | | | **约 21h** |
 

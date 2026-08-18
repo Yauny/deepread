@@ -80,6 +80,25 @@ export const api = {
     request<import('../store/types').Book>(`/books/${id}/abandon`, { method: 'POST', body: { reason } }),
   restoreBook: (id: string) =>
     request<import('../store/types').Book>(`/books/${id}/restore`, { method: 'POST' }),
+  uploadCover: (id: string, file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return fetch(`${BASE}/books/${id}/cover`, {
+      method: 'POST',
+      body: form,
+    }).then(async (res) => {
+      const text = await res.text()
+      const data = text ? JSON.parse(text) : null
+      if (!res.ok) {
+        const err = (data as { error?: ApiErrorShape })?.error
+        throw new ApiError(res.status, err?.code ?? 'UNKNOWN', err?.message ?? `上传失败(${res.status})`)
+      }
+      return data as import('../store/types').Book
+    }).catch((e) => {
+      if (e instanceof ApiError) throw e
+      throw new ApiError(0, 'NETWORK', '无法连接服务器，请确认后端已启动')
+    })
+  },
 
   // 层
   saveLayer: (bookId: string, layer: number, content: string) =>

@@ -23,6 +23,9 @@ public class Book {
 
     private String author;
 
+    /** 封面路径（/api/covers/xxx.jpg，空=无封面） */
+    private String cover;
+
     /** pending / deep_reading / mastered / abandoned */
     private String status;
 

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS books (
   id               CHAR(36)     NOT NULL COMMENT 'UUID',
   title            VARCHAR(100) NOT NULL COMMENT '书名',
   author           VARCHAR(50)  NOT NULL DEFAULT '' COMMENT '作者（选填）',
+  cover            VARCHAR(255) NOT NULL DEFAULT '' COMMENT '封面路径（/api/covers/xxx.jpg，空=无封面）',
   status           ENUM('pending','deep_reading','mastered','abandoned')
                                NOT NULL DEFAULT 'pending'
                                COMMENT '待开始/深读中/已读透/已放弃',

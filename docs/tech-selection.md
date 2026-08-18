@@ -11,13 +11,13 @@
 
 | # | 决策项 | 结论 | 理由 |
 |---|--------|------|------|
-| T1 | 前端框架 | **Vue 3（组合式 API + `<script setup>`）** | 中文生态好、单文件组件适合表单/多状态页面；与数据层纯逻辑契合 |
+| T1 | 前端框架 | **React 18（函数组件 + Hooks + TS）** | 2026-08 由 Vue 3 迁移（见 §6-7）；组件生态完善、与 TS 契合；数据层保持纯逻辑、视图薄渲染 |
 | T2 | 构建工具 | **Vite 6** | 现代标准构建工具，dev 启动快、HMR 即时反馈；生产构建输出纯静态产物 |
-| T3 | 语言 | **TypeScript（strict）** | 数据模型复杂（四实体 + 状态机），类型即文档；`vue-tsc` 做类型检查 |
+| T3 | 语言 | **TypeScript（strict）** | 数据模型复杂（四实体 + 状态机），类型即文档；`tsc` 做类型检查 |
 | T4 | 数据存储 | **MySQL 8（后端托管，mysql2 连接池）** | 2026-08 架构变更：引入后端后数据迁移至 MySQL，支持跨设备/多开；表设计见 `db/schema.sql` |
-| T5 | 路由 | **vue-router 4 + Hash 模式（createWebHashHistory）** | 静态托管无需服务器重写规则；刷新/分享链接可用 |
+| T5 | 路由 | **react-router 6 + Hash 模式（HashRouter）** | 静态托管无需服务器重写规则；刷新/分享链接可用 |
 | T6 | 响应式 | **PC 为主 + 移动端响应式兼容** | 2026-08 决策变更：产品重心调整为桌面端，移动端仅保证可用（见 §6） |
-| T7 | UI 组件库 | **Element Plus（Vue 3 桌面端库，zh-cn locale）** | 与 PC 为主定位匹配；表单/弹窗/消息组件齐备，主题可覆盖为暖纸色 |
+| T7 | UI 组件库 | **Arco Design（React 桌面端库，zh-CN locale）** | 与 PC 为主定位匹配；表单/弹窗/消息组件齐备，主题可覆盖为暖纸色 |
 | T8 | 测试框架 | **Vitest（前端）+ node:test（后端 service 单测）** | 前端沿用 Vite 生态；后端零额外依赖测纯逻辑 service |
 | T9 | 后端 | **Spring Boot 3 + MyBatis-Plus + Java 17（Maven）** | 用户确认采用标准 Spring 框架；企业级生态、类型安全、事务支持完善 |
 | T10 | ID 生成 | **UUID（服务端，IdType.INPUT）** | Java `UUID.randomUUID()`；无碰撞风险 |
@@ -32,10 +32,10 @@
 
 | 层 | 选型 | 说明 |
 |----|------|------|
-| 框架 | Vue 3.5 + vue-router 4.5 | 组合式 API |
-| UI | Element Plus 2.9 | 全量引入（MVP 规模可接受；后续可按需优化） |
-| 构建 | Vite 6 + @vitejs/plugin-vue | dev / build / preview |
-| 语言 | TypeScript 5.6（strict） | vue-tsc 类型检查 |
+| 框架 | React 18.3 + react-router 6 | 函数组件 + Hooks |
+| UI | Arco Design 2.66 | 全量引入（MVP 规模可接受；后续可按需优化） |
+| 构建 | Vite 6 + @vitejs/plugin-react | dev / build / preview |
+| 语言 | TypeScript 5.6（strict） | tsc 类型检查 |
 | 测试 | Vitest 2 | `npm test` = `vitest run` |
 | Node | ≥ 18（本机 24.14.0） | 构建与测试环境 |
 
@@ -43,30 +43,30 @@
 
 ```
 deepread/
-├── frontend/               前端工程（Vue 3 + Vite，独立 package.json）
+├── frontend/               前端工程（React 18 + Vite，独立 package.json）
 │   ├── index.html          Vite 入口壳（#app 挂载点）
 │   ├── package.json        依赖与脚本（dev/build/test/preview）
 │   ├── vite.config.ts      Vite + Vitest 配置（@ 别名）
 │   ├── tsconfig.json       项目引用（app + node 两个子配置）
 │   └── src/
-│       ├── main.ts         应用入口：挂载 Element Plus(zh-cn) + router
-│       ├── App.vue         根组件：AppLayout + RouterView
+│       ├── main.tsx         应用入口：挂载 Arco Design(zh-CN) + router
+│       ├── App.tsx          根组件：AppLayout + Routes
 │       ├── components/
-│       │   └── AppLayout.vue   布局：PC 侧边栏 + 移动底部导航（响应式）
+│       │   └── AppLayout.tsx   布局：PC 侧边栏 + 移动底部导航（响应式）
 │       ├── router/
-│       │   └── index.ts    Hash 路由表（5 个路由 + 兜底重定向）
+│       │   └── index.tsx    Hash 路由表（5 个路由 + 兜底重定向）
 │       ├── store/          数据层（纯逻辑，可单测）
 │       │   ├── types.ts    实体类型 + 常量 + DBShape + Store 接口
 │       │   ├── store.ts    createStore 实现（业务规则唯一出口）
 │       │   └── store.test.ts   Vitest 冒烟测试（业务用例后续补齐）
 │       ├── styles/
-│       │   └── main.css    暖纸色设计令牌 + Element Plus 主题覆盖
+│       │   └── main.css    暖纸色设计令牌 + Arco Design 主题覆盖
 │       └── views/          五个页面视图
-│           ├── HomeView.vue    首页看板
-│           ├── BooksView.vue   书库（四 Tab）
-│           ├── BookAddView.vue 添加书籍
-│           ├── BookDetailView.vue  书籍详情（五层+闪回+卡住点+成果页）
-│           └── SettingsView.vue    设置
+│           ├── HomeView.tsx    首页看板
+│           ├── BooksView.tsx   书库（四 Tab）
+│           ├── BookAddView.tsx 添加书籍
+│           ├── BookDetailView.tsx  书籍详情（五层+闪回+卡住点+成果页）
+│           └── SettingsView.tsx    设置
 ├── server/                 后端工程（Spring Boot + MyBatis-Plus，见 server/README.md）
 ├── db/schema.sql           MySQL 建表脚本
 ├── docs/                   设计文档（本目录）
@@ -77,33 +77,33 @@ deepread/
 ### 2.3 模块依赖方向（单向，禁止反向）
 
 ```
-main.ts → App.vue → AppLayout.vue（壳）
-        → router/index.ts（路由表）
-              └─ views/*.vue（读 store → 渲染 → 事件调 store → 重渲染）
+main.tsx → App.tsx → AppLayout.tsx（壳）
+        → router/index.tsx（路由表）
+              └─ views/*.tsx（读 store → 渲染 → 事件调 store → 重渲染）
                     └─ store/store.ts（纯数据层：业务规则唯一出口）
 ```
 
 **核心原则：**
 - `store/store.ts` **不引用任何 DOM / window / document**（存储与时钟参数注入），可在 Vitest(Node) 与浏览器双端运行；
 - 所有业务规则（状态流转、3 本上限、闪回日期计算、读透判定）**只写在 store.ts**，视图层不重复实现；
-- 视图层只做"读 store → 渲染 → 事件回调里调 store 方法 → 重渲染"；store 实例在 `main.ts` 创建后通过 provide/inject 或组合式函数共享。
+- 视图层只做"读 store → 渲染 → 事件回调里调 store 方法 → 重渲染"；store 实例由各视图组件内 `createStore()` 创建并直接调用。
 
 ---
 
 ## 3. 关键选型理由详述
 
-### 3.1 为什么 Vue 3 + Vite + TS（T1-T3）
+### 3.1 为什么 React 18 + Vite + TS（T1-T3）
 
-- 用户确认升级技术栈（原方案为原生 JS 零依赖，见 §6 变更记录）；
-- Vue 3 组合式 API 与"数据层纯逻辑 + 视图薄渲染"的架构契合：`reactive` 状态可直接包裹 store 派生视图；
+- 2026-08 由 Vue 3 迁移至 React（用户指定，见 §6 变更记录）；原选型逻辑保留如下：
+- React 函数组件 + Hooks 与"数据层纯逻辑 + 视图薄渲染"的架构契合：组件内直接调用 store 方法，state 承载视图状态；
 - Vite 提供 dev 服务器与生产构建，解决原方案"本地需手起静态服务器"的痛点（`npm run dev`）；
-- TypeScript strict + vue-tsc 在编译期兜住数据模型与状态机的类型错误。
+- TypeScript strict + tsc 在编译期兜住数据模型与状态机的类型错误。
 
-### 3.2 为什么 Element Plus（T7）
+### 3.2 为什么 Arco Design（T7）
 
-- 桌面端组件库，与 PC 为主定位匹配（2026-08 变更，用户确认）；
-- 覆盖了 MVP 高频交互：表单、Tabs、弹窗（ElMessageBox）、消息（ElMessage）、空状态（ElEmpty）、警告（ElAlert）；
-- 主题可用 CSS 变量覆盖为暖纸色（见 main.css `:root` 中 `--el-*` 覆盖）；
+- 桌面端组件库，与 PC 为主定位匹配（2026-08 由 Element Plus 迁移，用户指定）；
+- 覆盖了 MVP 高频交互：表单、Tabs、弹窗（Modal）、消息（Message）、空状态（Empty）、警告（Alert）；
+- 主题可用 CSS 变量覆盖为暖纸色（见 main.css `:root` 中 `--arcoblue-*` 覆盖）；
 - 移动端兼容时其栅格/响应式类名仍可用。
 
 ### 3.3 为什么 localStorage 单键（T4）
@@ -117,7 +117,7 @@ main.ts → App.vue → AppLayout.vue（壳）
 
 - 静态托管对 `history` 路由需要重写规则，Hash 路由完全不需要；
 - `#/books/xxx` 刷新、复制链接、分享均可直接到达；
-- vue-router 的 `createWebHashHistory` 一行启用。
+- react-router 的 `HashRouter` 一行启用。
 
 ### 3.5 为什么 Vitest（T8）
 
@@ -171,6 +171,7 @@ main.ts → App.vue → AppLayout.vue（壳）
 | 4 | 2026-08 | node --test → **Vitest** | 随 Vite 生态统一 | 测试文件迁移为 frontend/src/store/store.test.ts |
 | 5 | 2026-08 | **纯前端 localStorage → 前后端分离（Node.js + Express + TS + MySQL）** | 用户确认引入后端与数据库 | 新增 `server/` 工程与 `db/schema.sql`；前端 store 层改为 API 客户端；业务规则移至后端 service 层；API 契约见 `docs/api-design.md` |
 | 6 | 2026-08 | **后端 Node.js/Express/TS → Spring Boot 3 + MyBatis-Plus + Java 17** | 用户确认改用标准 Spring 技术栈 | `server/` 重建为 Maven 工程；API 契约与数据库设计不变（语言无关）；前端零改动 |
+| 7 | 2026-08 | **Vue 3 + Element Plus → React 18 + Arco Design** | 用户指定前端改用 React 技术栈与 Arco Design 组件库 | 前端全部视图重写为 React 组件（TSX）；路由换 react-router 6；store/api 纯逻辑层零改动；后端零改动 |
 
 > 相应同步修订：`PRD-v2.md` 第十章（见该文件「技术约束修订记录」）、`docs/database-design.md`（仅实现载体变化，模型不变）、`docs/test-plan.md`（运行方式）、`docs/task-breakdown.md`（文件路径）。
 
@@ -181,9 +182,9 @@ main.ts → App.vue → AppLayout.vue（壳）
 | 断点 | 布局 |
 |------|------|
 | ≥ 768px（PC/平板横屏） | 左侧固定侧边栏（品牌 + 导航 + 版本注脚）+ 右侧主内容区（max-width 1100px） |
-| < 768px（手机） | 隐藏侧边栏；顶部品牌 + 底部固定导航（Element Plus 按钮式） |
+| < 768px（手机） | 隐藏侧边栏；顶部品牌 + 底部固定导航（Arco 按钮式） |
 
-实现：`frontend/src/components/AppLayout.vue`（CSS 断点切换，无额外依赖）。
+实现：`frontend/src/components/AppLayout.tsx`（CSS 断点切换，无额外依赖）。
 
 ---
 

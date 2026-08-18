@@ -49,6 +49,7 @@ export interface Store {
   enterBookDetail(id: string): Promise<{ book: Book; warning: 'LIMIT' | null }>
   listBooks(status?: string): Promise<Book[]>
   getBookDetail(id: string): Promise<BookDetail>
+  uploadCover(id: string, file: File): Promise<Book>
 
   // 层
   saveLayerDraft(bookId: string, layer: number, content: string): Promise<Layer>
@@ -79,6 +80,7 @@ export function createStore(): Store {
     enterBookDetail: (id) => wrap(() => api.enterBook(id)),
     listBooks: (status) => wrap(async () => (await api.listBooks(status)).items),
     getBookDetail: (id) => wrap(() => api.getBookDetail(id)),
+    uploadCover: (id, file) => wrap(() => api.uploadCover(id, file)),
 
     // ---- 层 ----
     saveLayerDraft: (bookId, layer, content) =>

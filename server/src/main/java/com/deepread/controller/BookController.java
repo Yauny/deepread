@@ -67,6 +67,7 @@ public class BookController {
         view.setId(book.getId());
         view.setTitle(book.getTitle());
         view.setAuthor(book.getAuthor());
+        view.setCover(book.getCover());
         view.setStatus(book.getStatus());
         view.setCurrentLayer(book.getCurrentLayer());
         view.setCreatedAt(com.deepread.common.IdGen.toIso(book.getCreatedAt()));
@@ -148,6 +149,40 @@ public class BookController {
             updated = layerService.saveLayerDraft(bookId, layer, content);
         }
         return Map.of("layer", updated, "book", bookService.getBook(bookId));
+    }
+
+    /** POST /api/books/:id/cover —— 上传封面（multipart, field=file） */
+    @PostMapping("/{id}/cover")
+    public Book uploadCover(@PathVariable String id,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw com.deepread.common.ApiException.invalidJson();
+        }
+        String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
+        String ext;
+        if (original.endsWith(".jpg") || original.endsWith(".jpeg")) {
+            ext = ".jpg";
+        } else if (original.endsWith(".png")) {
+            ext = ".png";
+        } else if (original.endsWith(".webp")) {
+            ext = ".webp";
+        } else if (original.endsWith(".gif")) {
+            ext = ".gif";
+        } else {
+            ext = null;
+        }
+        if (ext == null) {
+            throw new com.deepread.common.ApiException("INVALID_IMAGE", 400, "仅支持 JPG / PNG / WebP / GIF 图片");
+        }
+        try {
+            java.nio.file.Path dir = java.nio.file.Path.of("uploads", "covers").toAbsolutePath().normalize();
+            java.nio.file.Files.createDirectories(dir);
+            java.nio.file.Path target = dir.resolve(id + ext);
+            file.transferTo(target.toAbsolutePath());
+            return bookService.updateCover(id, "/api/covers/" + id + ext);
+        } catch (java.io.IOException e) {
+            throw new com.deepread.common.ApiException("UPLOAD_FAILED", 500, "封面上传失败");
+        }
     }
 
     /** GET /api/books/:bookId/recalls */

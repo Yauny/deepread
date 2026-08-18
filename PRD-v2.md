@@ -351,28 +351,28 @@
 
 | 项目 | 要求 |
 |---|---|
-| 前端框架 | **Vue 3 + Vite + TypeScript**（2026-08 升级，见下方修订记录） |
-| UI 组件库 | **Element Plus**（zh-cn），主题覆盖为暖纸色 |
+| 前端框架 | **React 18 + Vite + TypeScript**（2026-08 升级，见下方修订记录） |
+| UI 组件库 | **Arco Design**（zh-CN），主题覆盖为暖纸色 |
 | 后端 | **Spring Boot 3 + MyBatis-Plus + Java 17（Maven）**（2026-08 更新，见 A6） |
 | 数据库 | **MySQL 8**（`db/schema.sql`，2026-08 新增，见 A5） |
-| 路由 | vue-router Hash 模式（#/books/:id），静态托管无需服务器配置 |
+| 路由 | react-router Hash 模式（#/books/:id），静态托管无需服务器配置 |
 | 响应式 | **PC 为主，移动端响应式兼容**（2026-08 调整） |
 | 构建 | Vite 构建（dev / build），产物纯静态 |
 | 测试 | Vitest（前端）+ JUnit 5（后端 service） |
 | 部署 | 前后端分离：前端纯静态 + Spring Boot 服务 |
 
-**文件结构（Vue 3 工程，详见 `docs/tech-selection.md` §2.2）：**
+**文件结构（React 工程，详见 `docs/tech-selection.md` §2.2）：**
 
 ```
 deepread/
-├── frontend/                前端工程（Vue 3 + Vite）
+├── frontend/                前端工程（React 18 + Vite）
 │   ├── index.html           Vite 入口壳（#app 挂载点）
 │   ├── vite.config.ts       Vite + Vitest 配置
 │   ├── package.json         前端依赖与脚本（dev/build/test）
 │   └── src/
-│       ├── main.ts          入口：挂载 Element Plus + router
-│       ├── App.vue          根组件
-│       ├── components/      AppLayout.vue（PC 侧边栏 + 移动底部导航）
+│       ├── main.tsx         入口：挂载 Arco Design + router
+│       ├── App.tsx          根组件
+│       ├── components/      AppLayout.tsx（PC 侧边栏 + 移动底部导航）
 │       ├── router/index.ts  Hash 路由（5 路由）
 │       ├── store/           数据层（types.ts / store.ts / store.test.ts）
 │       ├── styles/main.css  暖纸色设计令牌 + EP 主题覆盖
@@ -394,7 +394,7 @@ deepread/
 | A3 | UI 组件库 | 无 | **Element Plus** | 匹配 PC 为主定位 |
 | A4 | 测试框架 | node --test | **Vitest** | 随 Vite 生态统一 |
 | A5 | 架构形态 | 纯前端 + localStorage | **前后端分离：Node.js + Express + TS 后端 + MySQL 数据库** | 产品负责人确认引入后端与数据库（见 `docs/api-design.md`、`db/schema.sql`） |
-| A6 | 后端技术栈 | Node.js + Express + TS | **Spring Boot 3 + MyBatis-Plus + Java 17（Maven）** | 产品负责人确认改用标准 Spring 框架；API 契约与数据库设计不变 |
+| A7 | 前端框架（二次变更） | Vue 3 + Element Plus | **React 18 + Arco Design** | 产品负责人指定前端改用 React 技术栈与 Arco Design 组件库；后端与 API 契约不变 |
 
 > 产品功能语义（四层/闪回/卡住点/读透判定等）不受上述技术变更影响，仍以本文档第二至九章为准。
 

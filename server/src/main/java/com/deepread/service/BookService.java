@@ -48,6 +48,7 @@ public class BookService {
         book.setId(idGen.uuid());
         book.setTitle(title);
         book.setAuthor(author);
+        book.setCover("");
         book.setStatus("pending");
         book.setCurrentLayer(1);
         book.setAbandonedReason("");
@@ -157,5 +158,17 @@ public class BookService {
     /** 首页/列表派生：当前层文案（book 对象直接带 currentLayer，前端映射） */
     public static String layerLabel(int currentLayer) {
         return currentLayer <= 4 ? "第" + currentLayer + "层" : "教出层";
+    }
+
+    /**
+     * 更新封面路径（上传接口调用）。
+     * coverUrl 形如 /api/covers/xxx.jpg，空串表示清除封面。
+     */
+    public Book updateCover(String id, String coverUrl) {
+        Book book = getBook(id);
+        book.setCover(coverUrl == null ? "" : coverUrl);
+        book.setUpdatedAt(LocalDateTime.now());
+        bookMapper.updateById(book);
+        return book;
     }
 }

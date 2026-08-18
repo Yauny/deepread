@@ -1,7 +1,7 @@
 # API 设计文档（RESTful，前后端对接契约）
 
 > 项目：深读（DeepRead）MVP v1.0
-> 架构：前后端分离 —— 前端 Vue 3（Vite）调用本 API，后端 Node.js + Express + TS，数据库 MySQL
+> 架构：前后端分离 —— 前端 React 18（Vite + Arco Design）调用本 API，后端 Spring Boot 3 + MyBatis-Plus（Java 17），数据库 MySQL
 > 状态：v1，可进入实现
 > 日期：2026
 
@@ -299,7 +299,7 @@
 - 前端在 `frontend/src/api/client.ts` 封装 fetch（baseURL 由 `import.meta.env.VITE_API_BASE` 提供，默认 `/api` 走 Vite proxy → `http://localhost:3000`）；
 - 业务错误：后端返回非 2xx 时前端解析 `error.code`，映射 PRD 文案（见 PRD 9.1）；
 - **前端不再实现任何业务规则**（3 本上限、闪回到期等全部依赖后端响应/派生字段）；
-- 路由、视图结构不变（沿用现有 Vue 工程）。
+- 路由、视图结构不变（React 工程，react-router 6 Hash 模式）。
 
 ---
 

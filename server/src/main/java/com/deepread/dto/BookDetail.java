@@ -25,6 +25,7 @@ public class BookDetail {
         private String id;
         private String title;
         private String author;
+        private String cover;
         private String status;
         private Integer currentLayer;
         private String createdAt;

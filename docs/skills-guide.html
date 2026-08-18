@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深读 · Agent Skills 安装指南</title>
+<style>
+  :root {
+    --bg: #faf6f0;
+    --card: #ffffff;
+    --ink: #2d2a26;
+    --muted: #8a8378;
+    --line: #e8e0d4;
+    --accent: #b4552d;
+    --accent-soft: #f7e9df;
+    --green: #2f6f4f;
+    --green-soft: #e6f2ec;
+    --amber: #9a6b1f;
+    --amber-soft: #faf0dc;
+    --blue: #3a5f8a;
+    --blue-soft: #e8eff7;
+    --red: #a03d2e;
+    --red-soft: #f9e9e6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    padding-bottom: 80px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #2d2a26 0%, #4a3f35 60%, #6b4a33 100%);
+    color: #f5efe6;
+    padding: 64px 24px 56px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 40px; font-weight: 800; letter-spacing: 2px; }
+  .hero .sub { margin-top: 14px; font-size: 17px; color: #d8cbb8; max-width: 760px; margin-left: auto; margin-right: auto; }
+  .hero .meta { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero .stat {
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 12px; padding: 12px 26px;
+  }
+  .hero .stat b { display: block; font-size: 26px; color: #fff; }
+  .hero .stat span { font-size: 13px; color: #cfc0ab; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  h2.sec {
+    margin: 56px 0 8px; font-size: 26px; font-weight: 700;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2.sec::before { content: ""; width: 6px; height: 26px; background: var(--accent); border-radius: 3px; }
+  .sec-desc { color: var(--muted); margin-bottom: 22px; font-size: 15px; }
+  .repo {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 26px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(60,45,30,.05);
+  }
+  .repo-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .repo-head h3 { font-size: 19px; }
+  .repo-head h3 a { color: var(--accent); text-decoration: none; }
+  .repo-head h3 a:hover { text-decoration: underline; }
+  .badge {
+    display: inline-block; font-size: 12px; padding: 3px 12px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue); font-weight: 600;
+  }
+  .repo-desc { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; margin-top: 18px; }
+  .skill {
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+    background: #fdfbf7; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .skill:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(60,45,30,.08); }
+  .skill .sname { font-size: 17px; font-weight: 700; font-family: Consolas, "Cascadia Mono", monospace; color: var(--ink); }
+  .skill .stag { font-size: 11.5px; margin-left: 8px; }
+  .skill .sdesc { font-size: 13.5px; color: #5c564d; margin-top: 8px; }
+  .skill .suse { margin-top: 12px; font-size: 13px; }
+  .skill .suse b { color: var(--accent); }
+  .skill .suse code {
+    background: var(--accent-soft); color: #8a3e1e; padding: 2px 8px; border-radius: 6px;
+    font-family: Consolas, monospace; font-size: 12.5px; word-break: break-all;
+  }
+  .tag-cat { display: inline-block; font-size: 11px; padding: 2px 10px; border-radius: 999px; margin-top: 10px; margin-right: 6px; font-weight: 600; }
+  .c-core { background: var(--green-soft); color: var(--green); }
+  .c-style { background: var(--amber-soft); color: var(--amber); }
+  .c-image { background: var(--blue-soft); color: var(--blue); }
+  .c-util { background: var(--red-soft); color: var(--red); }
+  .c-discover { background: #efe7fb; color: #6b4fb0; }
+  .c-interview { background: #e6f4f7; color: #2c6f7a; }
+  .cmd {
+    background: #2d2a26; color: #e8e0d4; border-radius: 10px; padding: 14px 18px;
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 13.5px; overflow-x: auto;
+    margin-top: 14px; white-space: pre-wrap; word-break: break-all;
+  }
+  .cmd .cm { color: #9ecb8f; }
+  .note {
+    border-left: 4px solid var(--accent); background: var(--accent-soft);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin-top: 22px; font-size: 14.5px;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 10px 14px; text-align: left; }
+  th { background: #f4eee4; font-weight: 600; }
+  .footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 60px; }
+  .pill-safe { color: var(--green); font-weight: 600; }
+  .pill-med { color: var(--amber); font-weight: 600; }
+  .pill-low { color: var(--blue); font-weight: 600; }
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 28px; }
+    .skills { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🧩 Agent Skills 安装指南</h1>
+  <p class="sub">深读（DeepRead）项目 · 已安装 16 个开源 Agent 技能 —— 为 AI 编程助手注入设计品味、技能发现与方案打磨能力</p>
+  <div class="meta">
+    <div class="stat"><b>16</b><span>已装技能</span></div>
+    <div class="stat"><b>4</b><span>来源仓库</span></div>
+    <div class="stat"><b>17+</b><span>生效 Agent</span></div>
+    <div class="stat"><b>.agents/skills</b><span>安装位置</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <h2 class="sec">总览</h2>
+  <p class="sec-desc">以下技能通过 <code>npx skills</code> CLI（开放 Agent 技能生态的包管理器，见 <a href="https://skills.sh/">skills.sh</a>）安装到项目级目录 <code>.agents/skills/</code>，自动对 Codex、Cursor、OpenCode、Zed、Amp 等 17+ 个 Agent 生效，并对 Claude Code 等建立符号链接。四个来源仓库各有侧重：技能发现、方案拷问、界面打磨、设计品味。</p>
+
+  <table>
+    <tr><th>来源仓库</th><th>技能</th><th>方向</th><th>安全评估</th></tr>
+    <tr><td><b>vercel-labs/skills</b></td><td>find-skills</td><td>技能发现与安装</td><td><span class="pill-safe">Safe</span> / 0 alerts / Med</td></tr>
+    <tr><td><b>mattpocock/skills</b></td><td>grill-me</td><td>方案拷问 / 设计盘问</td><td><span class="pill-safe">Safe</span> / 0 alerts / <span class="pill-low">Low</span></td></tr>
+    <tr><td><b>pbakaus/impeccable</b></td><td>impeccable</td><td>前端界面设计 / 审查</td><td><span class="pill-med">Med Risk</span> / 0 alerts / Med</td></tr>
+    <tr><td><b>Leonxlnx/taste-skill</b></td><td>13 个技能</td><td>设计品味全家桶（风格 / 图像 / 改造）</td><td>—</td></tr>
+  </table>
+
+  <div class="note">⚠️ <b>通用安全提示：</b>Skills CLI 安装时会自动运行 Gen / Socket / Snyk 三重风险评估。所有技能都以完整 Agent 权限运行，使用前建议先阅读对应 <code>SKILL.md</code>。本项目安装的技能均来自知名作者（Vercel、Matt Pocock、Paul Bakaus），风险可控。</div>
+
+  <!-- ============ 仓库 1 ============ -->
+  <h2 class="sec">① vercel-labs/skills —— 技能发现</h2>
+  <p class="sec-desc">Vercel 官方技能仓库，本仓库贡献了生态中最基础的"元技能"：让 AI 学会帮用户寻找并安装其他技能。</p>
+  <div class="repo">
+    <div class="repo-head">
+      <h3><a href="https://github.com/vercel-labs/skills" target="_blank">find-skills</a></h3>
+      <span class="badge">技能发现 · 元技能</span>
+    </div>
+    <div class="repo-desc">当用户问"怎么做 X""有没有做 X 的技能"时，AI 自动搜索并推荐开源技能生态中的现成方案。</div>
+    <div class="skills">
+      <div class="skill">
+        <span class="sname">find-skills</span><span class="tag-cat c-discover">元技能 / 搜索</span>
+        <p class="sdesc">帮助 AI 发现、验证并推荐可安装的 Agent 技能。流程：理解需求 → 查 skills.sh 排行榜 → CLI 关键词搜索 → 按安装量/来源/Stars 三重验证 → 给出安装命令。找不到时还能引导用户用 <code>npx skills init</code> 自建技能。</p>
+        <p class="suse"><b>触发方式：</b>用户提出"怎么实现 X""有没有 X 的技能"类问题，自动激活。</p>
+        <p class="suse"><b>安装：</b><code>npx skills add https://github.com/vercel-labs/skills --skill find-skills</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 仓库 2 ============ -->
+  <h2 class="sec">② mattpocock/skills —— 方案拷问</h2>
+  <p class="sec-desc">Matt Pocock（Total TypeScript 作者，仓库 219K+ Stars）的技能仓库。主打"对抗性提问"方法论。</p>
+  <div class="repo">
+    <div class="repo-head">
+      <h3><a href="https://github.com/mattpocock/skills" target="_blank">grill-me</a></h3>
+      <span class="badge">方案打磨 · 手动触发</span>
+    </div>
+    <div class="repo-desc">"A relentless interview to sharpen a plan or design." —— 一场毫不留情的面试，用来打磨你的计划或设计。</div>
+    <div class="skills">
+      <div class="skill">
+        <span class="sname">grill-me</span><span class="tag-cat c-interview">拷问 / 盘问</span>
+        <p class="sdesc">像苛刻的面试官一样对用户的想法、计划、方案、设计进行连环追问，逼你把模糊之处想清楚、把漏洞补上。典型场景：写技术方案前、重构前、设计 API 前先"拷问"一轮。</p>
+        <p class="suse"><b>触发方式（关键）：</b>该技能 <code>disable-model-invocation: true</code>，模型不会自动触发，必须显式调用 —— <b>Call the Skill tool with "grilling"</b>。即用户明说"用 grilling 拷问一下这个方案"。</p>
+        <p class="suse"><b>安装：</b><code>npx skills add https://github.com/mattpocock/skills --skill grill-me</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 仓库 3 ============ -->
+  <h2 class="sec">③ pbakaus/impeccable —— 界面打磨</h2>
+  <p class="sec-desc">Paul Bakaus（前 Google Chrome 开发者体验负责人）的精品技能，v4.1.1，覆盖面极广的"前端设计总监"。</p>
+  <div class="repo">
+    <div class="repo-head">
+      <h3><a href="https://github.com/pbakaus/impeccable" target="_blank">impeccable</a></h3>
+      <span class="badge">前端设计 / 审查 / 打磨</span>
+    </div>
+    <div class="repo-desc">让 AI 以"获奖级设计总监"的标准处理每一个界面任务：生产级代码、巅峰创意、清晰观点、深谙客户与用户需求、极致工艺。</div>
+    <div class="skills">
+      <div class="skill">
+        <span class="sname">impeccable</span><span class="tag-cat c-core">全能 UI</span>
+        <p class="sdesc">覆盖设计/重设计/塑造/批判/审计/打磨/优化/动画/配色/提取等一切前端界面改进任务：网站、落地页、仪表盘、产品 UI、表单、设置页、引导页、空状态。专长于 UX 审查、视觉层级、信息架构、认知负荷、可访问性、性能、响应式、主题、反模式、排版、间距、布局、对齐、色彩、动效、微交互、UX 文案、错误态、边界情况、i18n、设计系统与 token。</p>
+        <p class="suse"><b>适用：</b>平淡的设计变大胆、喧闹的设计变安静、浏览器实时迭代 UI、实现"技术上令人惊叹"的视觉效果。<b>不适用：</b>纯后端或非 UI 任务。</p>
+        <p class="suse"><b>安装：</b><code>npx skills add https://github.com/pbakaus/impeccable --skill impeccable</code></p>
+        <p class="suse"><b>安全：</b><span class="pill-med">Med Risk（Gen/Snyk）</span>，建议先读 SKILL.md 再使用。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 仓库 4 ============ -->
+  <h2 class="sec">④ Leonxlnx/taste-skill —— 设计品味全家桶（13 个）</h2>
+  <p class="sec-desc">"品味技能"合集：以反模板化（Anti-Slop）为核心理念，为 AI 注入高端设计机构级别的审美，覆盖通用核心、特定风格、图像生成、平台适配四大类。</p>
+  <div class="repo">
+    <div class="repo-head">
+      <h3><a href="https://github.com/Leonxlnx/taste-skill" target="_blank">taste-skill · 13 Skills</a></h3>
+      <span class="badge">设计品味全家桶</span>
+    </div>
+    <div class="repo-desc">安装命令：<code>npx skills add https://github.com/Leonxlnx/taste-skill --skill '*' -y</code>（或按需指定单个技能名）</div>
+
+    <div class="skills">
+
+      <!-- 核心 -->
+      <div class="skill">
+        <span class="sname">design-taste-frontend</span><span class="tag-cat c-core">核心 · 默认 v2</span>
+        <p class="sdesc"><b>当前默认主技能（v2，实验性重写版）。</b>反"AI 味"前端技能：读取需求简报 → 推断正确设计方向 → 交付不像模板的界面。适用落地页、作品集、改造项目。明确排除仪表盘/数据表/多步产品 UI。真实设计系统优先，改造时先审计，严格的预检清单。</p>
+        <p class="suse"><b>触发：</b>从零做有品味的界面时自动激活。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">redesign-existing-projects</span><span class="tag-cat c-core">改造升级</span>
+        <p class="sdesc">把现有网站/应用升级到高级质感：先审计当前设计 → 识别"通用 AI 设计模式"（廉价默认值）→ 在不破坏功能的前提下应用高端设计标准。兼容任意 CSS 框架或原生 CSS。</p>
+        <p class="suse"><b>触发：</b>"帮我改造/升级这个网站/应用"。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">high-end-visual-design</span><span class="tag-cat c-core">高端视觉</span>
+        <p class="sdesc">教会 AI 像高端设计机构一样设计：定义精确的字体、间距、阴影、卡片结构与动画，让网站"看起来很贵"；同时封堵所有让 AI 设计显得廉价或千篇一律的常见默认行为。</p>
+        <p class="suse"><b>触发：</b>"设计得高级一点 / 贵气一点"。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">full-output-enforcement</span><span class="tag-cat c-util">输出保真</span>
+        <p class="sdesc">覆盖 LLM 默认截断行为：强制生成完整代码、禁止占位符模式（<code>// TODO</code> / <code>...</code> / lorem），并干净地处理 token 上限拆分。适用于任何需要穷尽、无删节输出的任务。</p>
+        <p class="suse"><b>触发：</b>要求完整输出、不省略代码的任务。</p>
+      </div>
+
+      <!-- 风格 -->
+      <div class="skill">
+        <span class="sname">minimalist-ui</span><span class="tag-cat c-style">极简编辑风</span>
+        <p class="sdesc">干净的编辑型界面：暖单色盘、强排版对比、扁平 bento 网格、柔和粉彩。禁止渐变与厚重阴影。适合杂志风、内容站、极简品牌。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">industrial-brutalist-ui</span><span class="tag-cat c-style">工业粗野主义</span>
+        <p class="sdesc">瑞士印刷排版 × 军用终端美学的粗野机械界面：刚性网格、极端字号对比、实用主义配色、模拟损耗效果。适合数据密集型仪表盘、作品集、社论站 —— 像"解密蓝图"一样的感觉。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">gpt-taste</span><span class="tag-cat c-style">精英动效</span>
+        <p class="sdesc">精英 UX/UI + 高级 GSAP 动效工程师：强制 Python 驱动真正随机化保证布局差异、严格 AIDA 页面结构、宽幅编辑排版（禁 6 行折行）、无缝隙 bento 网格、严格 GSAP ScrollTrigger（钉住/堆叠/擦除）、内联微图、超大区块间距。目标：Awwwards 获奖级。</p>
+      </div>
+
+      <!-- 图像 -->
+      <div class="skill">
+        <span class="sname">imagegen-frontend-web</span><span class="tag-cat c-image">网页参考图</span>
+        <p class="sdesc">生成高端、转化导向的网站设计参考图。<b>硬性输出规则：每个 section 一张独立横图</b>（8 个 section 就是 8 张图），绝不压缩合并。强制构图多样性、背景图自由、CTA 多变、Hero 尺寸多变（巨/中/微极简）、叙事主线、二次阅读时刻、全图统一色板。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">imagegen-frontend-mobile</span><span class="tag-cat c-image">移动端参考图</span>
+        <p class="sdesc">为 iOS/Android/跨平台产品生成高级、App 原生感屏幕概念与流程。默认以精致 iPhone 样机框呈现。强调干净层级、可读文本、多屏一致性、克制色板、非通用创意方向、质感表面、图像主导构图、定制图标。<b>只出图，不写代码。</b></p>
+      </div>
+      <div class="skill">
+        <span class="sname">image-to-code</span><span class="tag-cat c-image">图转代码（Codex）</span>
+        <p class="sdesc">Codex 专用的"图→码"技能：先自己生成设计图 → 深度分析 → 再实现网站尽量还原。偏好大幅、可读、按 section 独立的新图（而非裁剪旧图或压缩小图）；避免"卡片套卡片套卡片"UI；Hero 保持干净、宽敞、小屏可见。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">brandkit</span><span class="tag-cat c-image">品牌手册</span>
+        <p class="sdesc">高端品牌套件图像生成：品牌规范板、标志系统、品牌识别手册、视觉世界演示。覆盖极简/电影感/编辑风/暗黑科技/奢华/文化/安全/游戏/开发者工具/消费应用十类品牌体系。擅长克制的标志概念、精炼构图、稀疏排版、强符号意义、高级样机。</p>
+      </div>
+
+      <!-- 平台 -->
+      <div class="skill">
+        <span class="sname">stitch-design-taste</span><span class="tag-cat c-util">Google Stitch</span>
+        <p class="sdesc">Google Stitch 语义设计系统技能：生成 Agent 友好的 <code>DESIGN.md</code> 文件，强制高端、反通用的 UI 标准 —— 严格排版、校准色彩、非对称布局、永久微动效、硬件加速性能。</p>
+      </div>
+      <div class="skill">
+        <span class="sname">design-taste-frontend-v1</span><span class="tag-cat c-util">向后兼容</span>
+        <p class="sdesc">原始 v1 版 taste-skill，为依赖其精确行为的项目保留。当前默认是 v2（<code>design-taste-frontend</code>，大改版）。仅当需要精确向后兼容时才用这个安装名。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 使用建议 ============ -->
+  <h2 class="sec">使用建议与组合场景</h2>
+  <p class="sec-desc">这些技能可以单独使用，也可以组合出完整的工作流：</p>
+  <table>
+    <tr><th>场景</th><th>推荐技能组合</th><th>工作流</th></tr>
+    <tr>
+      <td><b>从零设计一个有品味的落地页</b></td>
+      <td>find-skills → design-taste-frontend / gpt-taste</td>
+      <td>先确认生态有无现成方案 → 用主技能推断设计方向并交付非模板化界面</td>
+    </tr>
+    <tr>
+      <td><b>改造深读项目现有页面</b></td>
+      <td>redesign-existing-projects → impeccable</td>
+      <td>先审计识别 AI 通病 → 升级到高端标准；再用 impeccable 逐页打磨细节</td>
+    </tr>
+    <tr>
+      <td><b>方案评审（动手前）</b></td>
+      <td>grill-me</td>
+      <td>对技术方案/API 设计/重构计划做一轮"拷问"，把漏洞问出来再动手</td>
+    </tr>
+    <tr>
+      <td><b>先出设计图再写代码</b></td>
+      <td>imagegen-frontend-web / brandkit → image-to-code</td>
+      <td>每 section 生成参考图 → Codex 深度分析后精确还原实现</td>
+    </tr>
+    <tr>
+      <td><b>特定风格定制</b></td>
+      <td>minimalist-ui / industrial-brutalist-ui / gpt-taste</td>
+      <td>按品牌调性选择极简编辑风 / 工业粗野 / 精英动效</td>
+    </tr>
+    <tr>
+      <td><b>保证代码完整输出</b></td>
+      <td>full-output-enforcement</td>
+      <td>任何要求"不许省略、不许占位符"的生成任务叠加使用</td>
+    </tr>
+  </table>
+
+  <div class="note">💡 <b>提醒：</b>impeccable 与 taste-skill 家族功能有重叠（同为前端设计方向），同时安装后若任务描述不够明确，可能产生"多技能准则打架"的情况 —— 使用时最好点明期望的风格或指定技能，例如"用 minimalist-ui 的风格"或"走 impeccable 的审查流程"。</div>
+
+  <!-- ============ 使用方式速查 ============ -->
+  <h2 class="sec">使用方式速查（Usage）</h2>
+  <p class="sec-desc">所有技能通过自然语言触发，不是独立 CLI 程序。下面按「技能管理 → impeccable 命令体系 → 项目初始化 → 触发方式一览」给出完整用法。</p>
+
+  <h3 style="margin-top:26px;font-size:19px;">① Skills CLI —— 技能管理命令</h3>
+  <p class="sec-desc">在任意终端运行（无需安装，<code>npx</code> 即取即用）：</p>
+  <div class="cmd"><span class="cm"># 安装技能</span>
+npx skills add &lt;仓库URL或owner/repo&gt; --skill &lt;技能名&gt; -y
+npx skills add https://github.com/owner/repo --skill '*' -y   <span class="cm"># 安装全部技能</span>
+npx skills add https://github.com/owner/repo -l              <span class="cm"># 只列出可选技能，不安装</span>
+
+<span class="cm"># 其他管理</span>
+npx skills list / ls            <span class="cm"># 列出已安装技能</span>
+npx skills find [关键词]         <span class="cm"># 交互式搜索生态技能</span>
+npx skills update                <span class="cm"># 更新已装技能</span>
+npx skills remove &lt;技能名&gt;      <span class="cm"># 卸载</span>
+npx skills use &lt;包&gt;@&lt;技能&gt;      <span class="cm"># 不安装，直接生成使用提示词</span>
+npx skills init &lt;名字&gt;          <span class="cm"># 自建技能</span></div>
+  <p class="sec-desc" style="margin-top:10px;"><b>常用 flag：</b><code>-g / --global</code> 全局安装（对所有项目生效，默认仅当前项目）；<code>-a / --agent</code> 指定生效的 agent（如 <code>claude-code cursor</code>，<code>'*'</code> 全部）；<code>-y / --yes</code> 跳过确认；<code>--copy</code> 复制而非符号链接。安装时自动跑 Gen / Socket / Snyk 三重安全评估。</p>
+
+  <h3 style="margin-top:26px;font-size:19px;">② impeccable —— 22 个命令完整体系</h3>
+  <p class="sec-desc">impeccable 是"命令驱动"技能：在对话中对 agent 直接说出命令词 + 目标即可。它<u>不是</u>终端命令（没有 <code>npx impeccable xxx</code>）。</p>
+
+  <h4 style="margin:18px 0 8px;font-size:15.5px;color:var(--accent);">🔨 构建类（Build）</h4>
+  <table>
+    <tr><th style="width:150px;">命令</th><th>作用</th><th>用法示例</th></tr>
+    <tr><td><code>init</code></td><td>项目初始化：多轮访谈 → 写 <code>PRODUCT.md</code>（用户/品牌/原则）→ 预配置 live 模式。每个项目跑一次。</td><td>"<b>init</b> 一下这个项目"</td></tr>
+    <tr><td><code>shape [功能]</code></td><td>写代码前先规划 UX/UI：多轮发现访谈 → 产出用户确认的设计简报。</td><td>"<b>shape</b> 一下书籍详情页"</td></tr>
+    <tr><td><code>document</code></td><td>从现有代码自动提取视觉系统（颜色/字体/间距/组件）生成 <code>DESIGN.md</code>（Google Stitch 格式，工具兼容）。</td><td>"<b>document</b> 提取设计规范"</td></tr>
+    <tr><td><code>extract [目标]</code></td><td>把代码库中重复的模式/组件/设计 token 收敛进设计系统，消除漂移。</td><td>"<b>extract</b> 按钮组件"</td></tr>
+    <tr><td><code>craft</code></td><td>普通新设计请求的废弃别名（等价 new-work 流程）。</td><td>—</td></tr>
+  </table>
+
+  <h4 style="margin:18px 0 8px;font-size:15.5px;color:var(--accent);">🔍 评估类（Evaluate）</h4>
+  <table>
+    <tr><th style="width:150px;">命令</th><th>作用</th><th>用法示例</th></tr>
+    <tr><td><code>critique [目标]</code></td><td>UX 设计审查：视觉层级、信息架构、情感共鸣、认知负荷，<b>量化打分</b> + 人物画像测试 + 反模式自动检测 + 可执行反馈。</td><td>"<b>critique</b> 一下首页看板"</td></tr>
+    <tr><td><code>audit [目标]</code></td><td>技术质量审计：可访问性、性能、主题、响应式、反模式，P0-P3 分级报告 + 行动计划。</td><td>"<b>audit</b> 详情页可访问性"</td></tr>
+  </table>
+
+  <h4 style="margin:18px 0 8px;font-size:15.5px;color:var(--accent);">✨ 打磨类（Refine）</h4>
+  <table>
+    <tr><th style="width:150px;">命令</th><th>作用</th><th>用法示例</th></tr>
+    <tr><td><code>polish [目标]</code></td><td>上线前终检：对齐、间距、一致性、微细节。</td><td>"<b>polish</b> 设置页"</td></tr>
+    <tr><td><code>bolder [目标]</code></td><td>平淡/安全的界面放大视觉冲击力（保持可用性）。</td><td>"这个页面 <b>bolder</b> 一点"</td></tr>
+    <tr><td><code>quieter [目标]</code></td><td>喧闹/过刺激的界面降噪，保留质量。</td><td>"太花了，<b>quieter</b> 一下"</td></tr>
+    <tr><td><code>distill [目标]</code></td><td>去繁就简：剥离不必要复杂度，只留本质。</td><td>"<b>distill</b>，太复杂了"</td></tr>
+    <tr><td><code>harden [目标]</code></td><td>生产就绪：错误处理、i18n、文本溢出、边界情况。</td><td>"<b>harden</b> 表单页"</td></tr>
+    <tr><td><code>onboard [目标]</code></td><td>首次体验/空状态/激活流程设计（欢迎屏、渐进披露、a-ha 时刻）。</td><td>"<b>onboard</b> 空状态"</td></tr>
+  </table>
+
+  <h4 style="margin:18px 0 8px;font-size:15.5px;color:var(--accent);">🎨 增强类（Enhance）</h4>
+  <table>
+    <tr><th style="width:150px;">命令</th><th>作用</th><th>用法示例</th></tr>
+    <tr><td><code>animate [目标]</code></td><td>添加有目的的动效/微交互，让界面"活起来"。</td><td>"<b>animate</b> 卡片悬停"</td></tr>
+    <tr><td><code>colorize [目标]</code></td><td>给单调/灰扑扑的 UI 加策略性色彩。</td><td>"<b>colorize</b> 一下"</td></tr>
+    <tr><td><code>typeset [目标]</code></td><td>排版优化：字体选择、层级、字号、字重、可读性。</td><td>"<b>typeset</b> 正文排版"</td></tr>
+    <tr><td><code>layout [目标]</code></td><td>布局优化：间距、节奏、视觉层级（修单调网格/弱层级）。</td><td>"<b>layout</b> 调整间距"</td></tr>
+    <tr><td><code>delight [目标]</code></td><td>加入惊喜感/个性彩蛋，让界面令人难忘。</td><td>"<b>delight</b> 加点趣味"</td></tr>
+    <tr><td><code>overdrive [目标]</code></td><td>技术上限冲刺：shader、弹簧物理、滚动驱动揭示、60fps 动画。</td><td>"<b>overdrive</b> 首页 Hero"</td></tr>
+  </table>
+
+  <h4 style="margin:18px 0 8px;font-size:15.5px;color:var(--accent);">🔧 修复类（Fix）</h4>
+  <table>
+    <tr><th style="width:150px;">命令</th><th>作用</th><th>用法示例</th></tr>
+    <tr><td><code>clarify [目标]</code></td><td>改进 UX 文案/标签/错误提示/微文案。</td><td>"<b>clarify</b> 错误提示"</td></tr>
+    <tr><td><code>adapt [目标]</code></td><td>适配不同设备/屏幕/上下文（断点、流式布局、触控目标）。</td><td>"<b>adapt</b> 移动端"</td></tr>
+    <tr><td><code>optimize [目标]</code></td><td>UI 性能诊断修复：加载、渲染、动画、图片、包体积。</td><td>"<b>optimize</b> 列表渲染"</td></tr>
+  </table>
+
+  <h4 style="margin:18px 0 8px;font-size:15.5px;color:var(--accent);">🔁 迭代类（Iterate）</h4>
+  <table>
+    <tr><th style="width:150px;">命令</th><th>作用</th><th>用法示例</th></tr>
+    <tr><td><code>live</code></td><td><b>浏览器实时变体模式</b>：选中页面元素 → 生成 3 个 HTML+CSS 变体 → HMR 热替换预览 → 接受/丢弃。需 dev server 运行。</td><td>"<b>live</b> 模式改这个按钮"</td></tr>
+  </table>
+
+  <h4 style="margin:18px 0 8px;font-size:15.5px;color:var(--accent);">⚙️ 辅助命令（快捷方式 / 钩子 / 诊断）</h4>
+  <table>
+    <tr><th style="width:150px;">命令</th><th>作用</th></tr>
+    <tr><td><code>$impeccable pin &lt;命令&gt;</code></td><td>给常用命令创建 <code>$&lt;命令&gt;</code> 独立快捷方式（<code>unpin</code> 移除）。</td></tr>
+    <tr><td><code>$impeccable hooks on|off|status</code></td><td>开关"设计检测器"钩子：改完 UI 文件自动跑反模式检测并呈现发现。</td></tr>
+    <tr><td><code>$impeccable doctor</code></td><td>检查 PRODUCT.md / DESIGN.md / 配置 / 钩子与当前版本的漂移并修复。</td></tr>
+  </table>
+
+  <h3 style="margin-top:26px;font-size:19px;">③ impeccable init —— 项目初始化（已在本项目执行 ✅）</h3>
+  <p class="sec-desc">每个新项目用 impeccable 前先跑一次 <code>init</code>，让后续所有命令有产品上下文可依。深读项目已初始化完成：</p>
+  <table>
+    <tr><th style="width:220px;">产出</th><th>路径</th><th>内容</th></tr>
+    <tr><td><b>PRODUCT.md</b></td><td><code>PRODUCT.md</code>（项目根）</td><td>平台 web / 用户画像 / 产品目的（思考健身房）/ 定位（两段式读透模型）/ 运行上下文 / 功能与约束 / 品牌承诺 / 证据 / 5 条产品原则</td></tr>
+    <tr><td><b>live 配置</b></td><td><code>frontend/.impeccable/live/config.json</code></td><td>Vite SPA 模板 <code>["index.html"]</code>，CSP 已检测通过（无阻碍），<code>cspChecked: true</code></td></tr>
+    <tr><td><b>buildPath</b></td><td>—（未记录）</td><td>本机无图像生成能力 → code-first 为唯一路径，无需询问</td></tr>
+  </table>
+  <p class="sec-desc" style="margin-top:10px;"><b>init 之后的推荐路径：</b>项目已有完整界面但缺 DESIGN.md → <code>$impeccable document</code> 提取设计规范；或直接对页面跑 <code>critique</code> / <code>audit</code> / <code>polish</code>；想浏览器实时改 → <code>$impeccable live</code>。</p>
+
+  <h3 style="margin-top:26px;font-size:19px;">④ 全部技能触发方式一览</h3>
+  <table>
+    <tr><th style="width:200px;">技能</th><th style="width:130px;">触发方式</th><th>典型话语</th></tr>
+    <tr><td><code>find-skills</code></td><td><span class="tag-cat c-discover" style="margin:0;">自动</span></td><td>"怎么实现 X？""有没有做 X 的技能？"</td></tr>
+    <tr><td><code>grill-me</code></td><td><span class="tag-cat c-interview" style="margin:0;">手动</span></td><td>明说 "<b>grilling</b>"（该技能禁自动触发，只能显式调用）</td></tr>
+    <tr><td><code>impeccable</code></td><td><span class="tag-cat c-core" style="margin:0;">命令词</span></td><td>任意设计/审查/打磨需求自动路由；或明说 <code>critique / audit / bolder / live</code> 等命令</td></tr>
+    <tr><td><code>design-taste-frontend</code></td><td><span class="tag-cat c-core" style="margin:0;">自动</span></td><td>"做一个有品味的落地页/作品集"（落地页/作品集/改造，非仪表盘）</td></tr>
+    <tr><td><code>redesign-existing-projects</code></td><td><span class="tag-cat c-core" style="margin:0;">自动</span></td><td>"帮我改造/升级这个网站/应用"</td></tr>
+    <tr><td><code>high-end-visual-design</code></td><td><span class="tag-cat c-core" style="margin:0;">自动</span></td><td>"设计得高级一点 / 贵气一点"</td></tr>
+    <tr><td><code>full-output-enforcement</code></td><td><span class="tag-cat c-util" style="margin:0;">自动</span></td><td>"完整输出，不许省略/占位符"的任务</td></tr>
+    <tr><td><code>minimalist-ui</code></td><td><span class="tag-cat c-style" style="margin:0;">指定风格</span></td><td>"用 minimalist-ui 的风格做"</td></tr>
+    <tr><td><code>industrial-brutalist-ui</code></td><td><span class="tag-cat c-style" style="margin:0;">指定风格</span></td><td>"要工业粗野风 / 解密蓝图感"</td></tr>
+    <tr><td><code>gpt-taste</code></td><td><span class="tag-cat c-style" style="margin:0;">指定风格</span></td><td>"要 Awwwards 级动效"</td></tr>
+    <tr><td><code>imagegen-frontend-web</code></td><td><span class="tag-cat c-image" style="margin:0;">指定风格</span></td><td>"先出设计参考图（每 section 一张）"</td></tr>
+    <tr><td><code>imagegen-frontend-mobile</code></td><td><span class="tag-cat c-image" style="margin:0;">指定风格</span></td><td>"生成移动端 App 屏幕概念图"</td></tr>
+    <tr><td><code>image-to-code</code></td><td><span class="tag-cat c-image" style="margin:0;">指定风格</span></td><td>"先出图再按图实现网站"（Codex 专用）</td></tr>
+    <tr><td><code>brandkit</code></td><td><span class="tag-cat c-image" style="margin:0;">指定风格</span></td><td>"做一套品牌手册/标志系统图"</td></tr>
+    <tr><td><code>stitch-design-taste</code></td><td><span class="tag-cat c-util" style="margin:0;">平台专用</span></td><td>"生成 Google Stitch 的 DESIGN.md"</td></tr>
+    <tr><td><code>design-taste-frontend-v1</code></td><td><span class="tag-cat c-util" style="margin:0;">向后兼容</span></td><td>仅需精确 v1 行为时点名使用</td></tr>
+  </table>
+
+  <div class="note">🚀 <b>一句话公式：</b>impeccable 类 → 说命令词 + 目标（"critique 首页看板"）；grill-me → 说 "<b>grilling</b>"；taste-skill 风格类 → 点名风格（"用 minimalist-ui 风格"）；其他 → 自然语言描述需求，agent 自动路由。安装管理一律 <code>npx skills ...</code>。</div>
+
+  <div class="footer">
+    深读（DeepRead）· Agent Skills 介绍文档 · 生成于本机安装后<br>
+    技能生态：<a href="https://skills.sh/">skills.sh</a> · 管理命令：<code>npx skills list / update / remove</code>
+  </div>
+</div>
+
+</body>
+</html>

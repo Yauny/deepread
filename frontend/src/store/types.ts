@@ -11,6 +11,7 @@ export interface Book {
   id: string
   title: string
   author: string
+  cover?: string // 封面路径（/api/covers/xxx.jpg，空/缺失=无封面）
   status: BookStatus
   currentLayer: number
   createdAt: string
