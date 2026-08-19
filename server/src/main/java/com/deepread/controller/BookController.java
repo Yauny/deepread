@@ -42,12 +42,13 @@ public class BookController {
         return Map.of("items", books);
     }
 
-    /** POST /api/books */
+    /** POST /api/books —— 添加（mode: light=浅读 / deep=深耕，默认 light） */
     @PostMapping
     public Book add(@RequestBody Map<String, Object> body) {
         return bookService.addBook(
                 body.get("title") == null ? null : String.valueOf(body.get("title")),
-                body.get("author") == null ? null : String.valueOf(body.get("author")));
+                body.get("author") == null ? null : String.valueOf(body.get("author")),
+                body.get("mode") == null ? null : String.valueOf(body.get("mode")));
     }
 
     /** GET /api/books/overdue */
@@ -73,6 +74,8 @@ public class BookController {
         view.setCreatedAt(com.deepread.common.IdGen.toIso(book.getCreatedAt()));
         view.setUpdatedAt(com.deepread.common.IdGen.toIso(book.getUpdatedAt()));
         view.setAbandonedReason(book.getAbandonedReason());
+        view.setMode(book.getMode());
+        view.setModeLocked(bookService.fillModeLocked(book).getModeLocked());
         view.setOverdueDays("deep_reading".equals(book.getStatus())
                 ? recallService.overdueDays(id, now) : 0);
         view.setIsMastered(bookService.isMastered(id));
@@ -139,6 +142,7 @@ public class BookController {
             @PathVariable int layer, @RequestBody Map<String, Object> body) {
         String action = body.get("action") == null ? "save" : String.valueOf(body.get("action"));
         String content = body.get("content") == null ? "" : String.valueOf(body.get("content"));
+        String touched = body.get("touched") == null ? null : String.valueOf(body.get("touched"));
 
         Layer updated;
         if ("complete".equals(action)) {
@@ -146,7 +150,7 @@ public class BookController {
             layerService.syncCurrentLayer(bookId);
             bookService.checkAndMarkMastered(bookId);
         } else {
-            updated = layerService.saveLayerDraft(bookId, layer, content);
+            updated = layerService.saveLayerDraft(bookId, layer, content, touched);
         }
         return Map.of("layer", updated, "book", bookService.getBook(bookId));
     }

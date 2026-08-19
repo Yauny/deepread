@@ -28,16 +28,25 @@ public class BookService {
     private final BookMapper bookMapper;
     private final LayerMapper layerMapper;
     private final RecallMapper recallMapper;
+    private final NoteService noteService;
     private final IdGen idGen;
 
-    /** 添加书籍：创建 book + 5 条 layer（事务） */
+    /**
+     * 添加书籍：创建 book + 5 条 layer（事务）。
+     * mode：light=浅读（只记触动）/ deep=深耕（五层完整），默认 light。
+     */
     @Transactional
-    public Book addBook(String title, String author) {
+    public Book addBook(String title, String author, String mode) {
         title = title == null ? "" : title.trim();
         if (title.isEmpty()) throw ApiException.titleRequired();
         if (title.length() > 100) throw ApiException.titleRequired();
         author = author == null ? "" : author.trim();
         if (author.length() > 50) author = author.substring(0, 50);
+
+        String modeValue = mode == null || mode.isBlank() ? "light" : mode.trim();
+        if (!"light".equals(modeValue) && !"deep".equals(modeValue)) {
+            throw ApiException.invalidMode();
+        }
 
         if (bookMapper.countDeepReading() >= MAX_DEEP_READING) {
             throw ApiException.limitReached();
@@ -50,6 +59,7 @@ public class BookService {
         book.setAuthor(author);
         book.setCover("");
         book.setStatus("pending");
+        book.setMode(modeValue);
         book.setCurrentLayer(1);
         book.setAbandonedReason("");
         book.setCreatedAt(now);
@@ -70,20 +80,30 @@ public class BookService {
         return book;
     }
 
-    /** 书籍列表（可按 status 过滤） */
+    /** 书籍列表（可按 status 过滤），派生 modeLocked（动笔即锁定） */
     public List<Book> listBooks(String status) {
         LambdaQueryWrapper<Book> qw = new LambdaQueryWrapper<>();
         if (status != null && !status.isBlank()) {
             qw.eq(Book::getStatus, status);
         }
         qw.orderByDesc(Book::getUpdatedAt);
-        return bookMapper.selectList(qw);
+        List<Book> books = bookMapper.selectList(qw);
+        for (Book b : books) {
+            b.setModeLocked(layerMapper.countWritten(b.getId()) > 0);
+        }
+        return books;
     }
 
     /** 查书（不存在抛 404） */
     public Book getBook(String id) {
         Book book = bookMapper.selectById(id);
         if (book == null) throw ApiException.notFound("书籍");
+        return book;
+    }
+
+    /** 单书模式锁定派生（详情页） */
+    public Book fillModeLocked(Book book) {
+        book.setModeLocked(layerMapper.countWritten(book.getId()) > 0);
         return book;
     }
 
@@ -104,14 +124,21 @@ public class BookService {
         return new EnterResult(book, warning);
     }
 
-    /** 放弃（软删除）：保留全部进度 */
+    /** 放弃（软删除）：保留全部进度；告别语非空时自动生成闪念笔记（放弃仪式） */
+    @Transactional
     public Book abandonBook(String id, String reason) {
         Book book = getBook(id);
         if ("abandoned".equals(book.getStatus())) throw ApiException.alreadyAbandoned();
+        reason = reason == null ? "" : reason.trim();
         book.setStatus("abandoned");
-        book.setAbandonedReason(reason == null ? "" : reason.trim());
+        book.setAbandonedReason(reason);
         book.setUpdatedAt(LocalDateTime.now());
         bookMapper.updateById(book);
+
+        if (!reason.isEmpty()) {
+            noteService.create("告别《" + book.getTitle() + "》的收获：" + reason,
+                    "capture", book.getId(), null);
+        }
         return book;
     }
 

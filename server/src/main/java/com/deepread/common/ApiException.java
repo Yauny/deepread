@@ -70,4 +70,54 @@ public class ApiException extends RuntimeException {
     public static ApiException invalidJson() {
         return new ApiException("INVALID_JSON", 400, "导入数据格式非法");
     }
+
+    // ---- 扎根（Zhagen）扩展错误码 ----
+
+    public static ApiException goalLimitReached() {
+        return new ApiException("GOAL_LIMIT_REACHED", 409, "同时保持 3 个目标就好，先完成或放弃一个再来");
+    }
+
+    public static ApiException habitLimitReached() {
+        return new ApiException("HABIT_LIMIT_REACHED", 409, "同时保持 3 个习惯就好，先归档一个再来");
+    }
+
+    public static ApiException invalidKind(String what) {
+        return new ApiException("INVALID_KIND", 400, what + "类型不合法");
+    }
+
+    public static ApiException invalidStatus(String what) {
+        return new ApiException("INVALID_STATUS", 400, what + "状态不合法");
+    }
+
+    public static ApiException reflectionExists() {
+        return new ApiException("REFLECTION_EXISTS", 409, "这一天已经提交过反思，提交即定格，不再补记");
+    }
+
+    public static ApiException reflectionReadonly() {
+        return new ApiException("REFLECTION_READONLY", 409, "该日反思已提交，提交即定格，不可修改");
+    }
+
+    public static ApiException alreadyLogged() {
+        return new ApiException("ALREADY_LOGGED", 409, "今天已经打过卡，一天只记一次");
+    }
+
+    public static ApiException alreadyPaused() {
+        return new ApiException("ALREADY_PAUSED", 409, "这个习惯已暂停");
+    }
+
+    public static ApiException notActive() {
+        return new ApiException("NOT_ACTIVE", 409, "该目标不是进行中状态");
+    }
+
+    public static ApiException alreadyGraduated() {
+        return new ApiException("ALREADY_GRADUATED", 409, "这个问题已经毕业了");
+    }
+
+    public static ApiException reviewNotDue() {
+        return new ApiException("REVIEW_NOT_DUE", 409, "这次回顾还未到期");
+    }
+
+    public static ApiException invalidMode() {
+        return new ApiException("INVALID_MODE", 400, "阅读模式仅支持 light（浅读）或 deep（深耕）");
+    }
 }

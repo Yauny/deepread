@@ -27,6 +27,10 @@ public class BookDetail {
         private String author;
         private String cover;
         private String status;
+        /** light=浅读 / deep=深耕 */
+        private String mode;
+        /** 是否已动笔（模式锁定） */
+        private Boolean modeLocked;
         private Integer currentLayer;
         private String createdAt;
         private String updatedAt;

@@ -17,6 +17,10 @@ public interface BookMapper extends BaseMapper<Book> {
     @Select("SELECT COUNT(*) FROM books WHERE status = 'deep_reading'")
     long countDeepReading();
 
+    /** 读透数量（月回顾沉淀回望卡） */
+    @Select("SELECT COUNT(*) FROM books WHERE status = 'mastered'")
+    long countMastered();
+
     /** 当前层 = 第一个未 completed 层（无则返回 5） */
     @Select("""
             SELECT COALESCE(MIN(layer), 5) FROM layers

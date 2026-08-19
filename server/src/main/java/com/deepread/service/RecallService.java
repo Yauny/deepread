@@ -10,14 +10,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 /**
  * 闪回业务：惰性派生（pending 不落库，docs/state-machine.md §3）。
- * 到期推导：第 N 次 dueDate = (L1 完成日 或 第 N-1 次提交日) + 间隔[3,7,15] 天。
+ * 到期推导委托 ScheduleEngine（由本类 nextDue 泛化抽取）。
  */
 @Service
 @RequiredArgsConstructor
@@ -26,7 +25,7 @@ public class RecallService {
     /** 闪回间隔（天）：第 1/2/3 次 */
     public static final int[] INTERVALS_DAYS = {3, 7, 15};
     /** 逾期宽限期（天）：超过则不再催促 */
-    public static final int OVERDUE_GRACE_DAYS = 7;
+    public static final int OVERDUE_GRACE_DAYS = ScheduleEngine.OVERDUE_GRACE_DAYS;
 
     private final RecallMapper recallMapper;
     private final LayerMapper layerMapper;
@@ -40,6 +39,7 @@ public class RecallService {
 
     /**
      * 纯函数：推导下一次闪回状态（可直接单测）。
+     * 内部委托 ScheduleEngine：闪回链起点 = L1 完成时间或上次提交时间。
      */
     public static Recall nextDue(
             List<Recall> completed, LocalDateTime l1CompletedAt, LocalDateTime now) {
@@ -48,18 +48,14 @@ public class RecallService {
         if (l1CompletedAt == null) return null; // L1 未完成，闪回链未启动
 
         LocalDateTime base = n == 0 ? l1CompletedAt : completed.get(n - 1).getCreatedAt();
-        LocalDateTime dueDate = base.plusDays(INTERVALS_DAYS[n]);
-        long overdueDays = Math.max(0, ChronoUnit.DAYS.between(dueDate, now));
+        ScheduleEngine.Due due = ScheduleEngine.nextDue(n, base, INTERVALS_DAYS, OVERDUE_GRACE_DAYS, now);
+        if (due == null) return null;
 
         Recall r = new Recall();
-        r.setRound(n + 1);
-        r.setDueDate(dueDate);
-        r.setOverdueDays((int) overdueDays);
-        if (now.isBefore(dueDate)) {
-            r.setStatus("pending");
-        } else {
-            r.setStatus(overdueDays > OVERDUE_GRACE_DAYS ? "overdue" : "due");
-        }
+        r.setRound(due.round());
+        r.setDueDate(due.dueDate());
+        r.setOverdueDays(due.overdueDays());
+        r.setStatus(due.status());
         return r;
     }
 

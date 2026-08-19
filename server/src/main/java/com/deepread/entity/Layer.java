@@ -26,6 +26,9 @@ public class Layer {
 
     private String content;
 
+    /** 感触位（浅读专属，选填）：这一层有感触的地方 */
+    private String touched;
+
     /** not_started / draft / completed */
     private String status;
 

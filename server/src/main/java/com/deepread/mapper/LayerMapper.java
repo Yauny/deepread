@@ -25,4 +25,8 @@ public interface LayerMapper extends BaseMapper<Layer> {
     /** L1 完成时间（无则 null） */
     @Select("SELECT completed_at FROM layers WHERE book_id = #{bookId} AND layer = 1")
     java.time.LocalDateTime findL1CompletedAt(@Param("bookId") String bookId);
+
+    /** 已动笔层数（非 not_started；模式锁定判断） */
+    @Select("SELECT COUNT(*) FROM layers WHERE book_id = #{bookId} AND status != 'not_started'")
+    long countWritten(@Param("bookId") String bookId);
 }

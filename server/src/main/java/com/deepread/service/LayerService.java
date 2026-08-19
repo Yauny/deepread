@@ -45,13 +45,27 @@ public class LayerService {
         return layers;
     }
 
-    /** 保存草稿：not_started → draft */
-    public Layer saveLayerDraft(String bookId, int layer, String content) {
+    /** 保存草稿：not_started → draft（浅读限定 150 字 + 感触位选填 ≤200 字） */
+    public Layer saveLayerDraft(String bookId, int layer, String content, String touched) {
         Layer existing = getLayer(bookId, layer);
         if ("completed".equals(existing.getStatus())) throw ApiException.readonly();
         if (!isUnlockable(bookId, layer)) throw ApiException.locked();
 
-        existing.setContent(content == null ? "" : content);
+        String clean = content == null ? "" : content;
+        Book book = bookService.getBook(bookId);
+        if ("light".equals(book.getMode())) {
+            // 浅读长度：L1-L4 填空 ≤150 字；L5 三句话讲稿 ≤300 字（PRD §5.2）
+            int max = layer == 5 ? 300 : 150;
+            if (clean.length() > max) {
+                throw new ApiException("TOO_LONG", 400, "浅读是记触动，这一层最多 " + max + " 字");
+            }
+        }
+        existing.setContent(clean);
+        if ("light".equals(book.getMode())) {
+            String t = touched == null ? "" : touched;
+            if (t.length() > 200) t = t.substring(0, 200);
+            existing.setTouched(t);
+        }
         existing.setStatus("draft");
         existing.setUpdatedAt(LocalDateTime.now());
         layerMapper.updateById(existing);
