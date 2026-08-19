@@ -16,6 +16,10 @@ Thumbs.db
 dist/
 *.tsbuildinfo
 server/dist/
+server/target/
+
+# 设计工具缓存（impeccable live 会话）
+.impeccable/
 
 # 环境配置（含数据库密码）
 server/.env
