@@ -131,6 +131,12 @@ export default function BooksView() {
                         <div className="book-main">
                           <div className="book-title">
                             <span className="book-title-text">《{book.title}》</span>
+                            <Tag
+                              color={book.mode === 'light' ? 'arcoblue' : 'green'}
+                              style={{ marginLeft: 8 }}
+                            >
+                              {book.mode === 'light' ? '浅读' : '深耕'}
+                            </Tag>
                             {status.text ? (
                               <Tag color={status.color} style={{ marginLeft: 8 }}>
                                 {status.text}

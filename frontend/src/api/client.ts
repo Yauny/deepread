@@ -65,7 +65,7 @@ export const api = {
     request<{ items: import('../store/types').Book[] }>(
       `/books${status ? `?status=${encodeURIComponent(status)}` : ''}`,
     ),
-  addBook: (input: { title: string; author?: string }) =>
+  addBook: (input: { title: string; author?: string; mode?: 'light' | 'deep' }) =>
     request<import('../store/types').Book>('/books', { method: 'POST', body: input }),
   getBookDetail: (id: string) =>
     request<import('../store/types').BookDetail>(`/books/${id}`),
@@ -101,10 +101,10 @@ export const api = {
   },
 
   // 层
-  saveLayer: (bookId: string, layer: number, content: string) =>
+  saveLayer: (bookId: string, layer: number, content: string, touched?: string) =>
     request<{ layer: import('../store/types').Layer; book: import('../store/types').Book }>(
       `/books/${bookId}/layers/${layer}`,
-      { method: 'PUT', body: { content, action: 'save' } },
+      { method: 'PUT', body: { content, touched, action: 'save' } },
     ),
   completeLayer: (bookId: string, layer: number) =>
     request<{ layer: import('../store/types').Layer; book: import('../store/types').Book }>(
@@ -137,6 +137,117 @@ export const api = {
 
   // 看板
   dashboard: () => request<import('../store/types').Dashboard>(`/dashboard`),
+  insights: () => request<import('../store/types').Insights>(`/insights`),
+  onboardingStatus: () => request<import('../store/types').OnboardingStatus>(`/onboarding`),
+
+  // ---- 扎根（Zhagen）----
+
+  // 目标
+  listGoals: () =>
+    request<{
+      items: import('../store/types').Goal[]
+      activeCount: number
+    }>(`/goals`),
+  createGoal: (input: {
+    title: string
+    category: import('../store/types').GoalCategory
+    reason?: string
+    steps: string[]
+    rewardKind?: 'spend' | 'rest' | null
+    rewardAmount?: number | null
+    reviewIntervalDays?: number
+  }) => request<import('../store/types').Goal>('/goals', { method: 'POST', body: input }),
+  getGoalDetail: (id: string) =>
+    request<{
+      goal: import('../store/types').Goal
+      steps: import('../store/types').GoalStep[]
+      reviews: import('../store/types').GoalReview[]
+    }>(`/goals/${id}`),
+  updateStepStatus: (goalId: string, seq: number, status: 'todo' | 'doing' | 'done') =>
+    request<import('../store/types').GoalStep>(`/goals/${goalId}/steps/${seq}`, {
+      method: 'PATCH',
+      body: { status },
+    }),
+  submitGoalReview: (goalId: string, input: { progress: string; blocked: string; nextAction: string }) =>
+    request<{ review: import('../store/types').GoalReview; hint: string | null }>(
+      `/goals/${goalId}/reviews`,
+      { method: 'POST', body: input },
+    ),
+  markGoalDone: (goalId: string, input?: { rewardKind?: 'spend' | 'rest'; rewardAmount?: number }) =>
+    request<import('../store/types').Goal>(`/goals/${goalId}/done`, { method: 'POST', body: input }),
+  abandonGoal: (goalId: string, farewell?: string) =>
+    request<import('../store/types').Goal>(`/goals/${goalId}/abandon`, {
+      method: 'POST',
+      body: { farewell },
+    }),
+  pauseGoal: (goalId: string) =>
+    request<import('../store/types').Goal>(`/goals/${goalId}/pause`, { method: 'POST' }),
+  resumeGoal: (goalId: string) =>
+    request<import('../store/types').Goal>(`/goals/${goalId}/resume`, { method: 'POST' }),
+
+  // 反思
+  getReflection: (date: string) =>
+    request<import('../store/types').Reflection>(`/reflections/${date}`),
+  submitReflection: (input: Partial<import('../store/types').Reflection>) =>
+    request<import('../store/types').Reflection>('/reflections', {
+      method: 'POST',
+      body: input,
+    }),
+
+  // 笔记（捕捉 / 问题池）
+  createNote: (input: {
+    content: string
+    kind: 'capture' | 'question'
+    linkedBookId?: string | null
+    linkedGoalId?: string | null
+  }) => request<import('../store/types').Note>('/notes', { method: 'POST', body: input }),
+  updateNote: (id: string, content: string) =>
+    request<import('../store/types').Note>(`/notes/${id}`, { method: 'PATCH', body: { content } }),
+  graduateNote: (id: string, kind: 'figured' | 'let_go') =>
+    request<import('../store/types').Note>(`/notes/${id}/graduate`, {
+      method: 'POST',
+      body: { kind },
+    }),
+  weekQuestions: () =>
+    request<{ count: number; items: import('../store/types').Note[] }>(`/notes/questions/week`),
+  openQuestions: () =>
+    request<{ items: import('../store/types').Note[] }>(`/notes/questions`),
+
+  // 周/月回顾
+  reviewNext: (type: 'weekly' | 'monthly') =>
+    request<import('../store/types').ReviewNextDue>(`/reviews/next?type=${type}`),
+  listReviews: (type: 'weekly' | 'monthly') =>
+    request<{ items: import('../store/types').Review[] }>(`/reviews?type=${type}`),
+  submitReview: (type: 'weekly' | 'monthly', answers: string[]) =>
+    request<{
+      review: import('../store/types').Review
+      awakened: import('../store/types').Note[]
+    }>('/reviews', { method: 'POST', body: { type, answers } }),
+
+  // 习惯
+  listHabits: () =>
+    request<{ items: import('../store/types').Habit[] }>(`/habits`),
+  createHabit: (input: {
+    name: string
+    frequency: 'daily' | 'weekly'
+    weeklyTarget?: number
+  }) => request<import('../store/types').Habit>('/habits', { method: 'POST', body: input }),
+  logHabit: (habitId: string, date?: string) =>
+    request<import('../store/types').HabitLog>(`/habits/${habitId}/log`, {
+      method: 'POST',
+      body: date ? { date } : undefined,
+    }),
+  undoHabitLog: (habitId: string, date?: string) =>
+    request<void>(`/habits/${habitId}/log${date ? `?date=${date}` : ''}`, { method: 'DELETE' }),
+  pauseHabit: (habitId: string, reason?: string) =>
+    request<{ habit: import('../store/types').Habit; hint: string | null }>(
+      `/habits/${habitId}/pause`,
+      { method: 'POST', body: reason ? { reason } : undefined },
+    ),
+  resumeHabit: (habitId: string) =>
+    request<import('../store/types').Habit>(`/habits/${habitId}/resume`, { method: 'POST' }),
+  archiveHabit: (habitId: string) =>
+    request<import('../store/types').Habit>(`/habits/${habitId}/archive`, { method: 'POST' }),
 
   // 导入导出 / 重置
   exportData: () => request<import('../store/types').ExportPayload>(`/export`),

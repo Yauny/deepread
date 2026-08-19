@@ -27,6 +27,7 @@ export default function BookDetailView() {
   const [loading, setLoading] = useState(true)
   const [currentTab, setCurrentTab] = useState('1')
   const [layerInputs, setLayerInputs] = useState<Record<number, string>>({})
+  const [touchedInputs, setTouchedInputs] = useState<Record<number, string>>({})
   const [recallInput, setRecallInput] = useState('')
   const [stuckForm, setStuckForm] = useState({ location: '', question: '' })
   const [stuckBlockedText, setStuckBlockedText] = useState('')
@@ -88,6 +89,19 @@ export default function BookDetailView() {
     5: { name: '教出层', hint: '想象一个没读过这本书的朋友，用你自己的话把这本书讲给他听（不限字数）' },
   }
 
+  /** 浅读模板：填空式 ≤150 字（L5 三句话讲稿 ≤300 字）——浅读是只记触动，不是深耕的低配 */
+  const lightLayerTitles: Record<number, { name: string; hint: string; max?: number }> = {
+    1: { name: '新鲜层', hint: '一句话预判："我觉得这本书核心在讲______"', max: 150 },
+    2: { name: '结构层', hint: '填空："核心论点是___，他用___和___证明"', max: 150 },
+    3: { name: '批判层', hint: '填空："我同意___，但不同意___，因为___"', max: 150 },
+    4: { name: '应用层', hint: '填空："我试了___，结果是___"', max: 150 },
+    5: { name: '教出层', hint: '三句话讲稿——讲给一个朋友听', max: 300 },
+  }
+
+  /** 层提示按模式取：light=浅读模板 / deep=深耕模板 */
+  const layerMeta = (layer: number) =>
+    detail?.book.mode === 'light' ? lightLayerTitles[layer] : layerTitles[layer]
+
   function onLayerClick(layer: Layer) {
     if (!layer.unlockable && layer.status !== 'completed') {
       Message.info(`先完成第${layer.layer - 1}层，再来看这里`)
@@ -96,6 +110,7 @@ export default function BookDetailView() {
     setCurrentTab(String(layer.layer))
     if (layer.status === 'not_started' || layer.status === 'draft') {
       setLayerInputs((prev) => ({ ...prev, [layer.layer]: layer.content ?? '' }))
+      setTouchedInputs((prev) => ({ ...prev, [layer.layer]: layer.touched ?? '' }))
     }
   }
 
@@ -107,7 +122,12 @@ export default function BookDetailView() {
       return
     }
     try {
-      await store.saveLayerDraft(bookId, layer, content)
+      await store.saveLayerDraft(
+        bookId,
+        layer,
+        content,
+        detail?.book.mode === 'light' ? touchedInputs[layer] ?? '' : undefined,
+      )
       Message.success('进度已保存')
       await load()
     } catch (e) {
@@ -123,6 +143,10 @@ export default function BookDetailView() {
       return
     }
     try {
+      // 浅读：提交前先保存感触位（选填，无感触可留白）
+      if (detail?.book.mode === 'light') {
+        await store.saveLayerDraft(bookId, layer, content, touchedInputs[layer] ?? '')
+      }
       await store.completeLayer(bookId, layer)
       Message.success(
         layer === 1
@@ -258,8 +282,9 @@ export default function BookDetailView() {
             .filter((l) => l.layer <= 4)
             .map((l) => (
               <div key={l.layer} className="cert-section">
-                <h3>{layerTitles[l.layer].name}</h3>
+                <h3>{layerMeta(l.layer).name}</h3>
                 <p className="cert-content">{l.content}</p>
+                {l.touched ? <p className="muted" style={{ marginTop: 6 }}>💛 感触：{l.touched}</p> : null}
               </div>
             ))}
 
@@ -275,6 +300,11 @@ export default function BookDetailView() {
           <div className="cert-section">
             <h3>教出层讲稿</h3>
             <p className="cert-content">{detail.layers.find((x) => x.layer === 5)?.content}</p>
+            {detail.layers.find((x) => x.layer === 5)?.touched ? (
+              <p className="muted" style={{ marginTop: 6 }}>
+                💛 感触：{detail.layers.find((x) => x.layer === 5)?.touched}
+              </p>
+            ) : null}
           </div>
 
           <div className="cert-sign">这本书，变成了我的。</div>
@@ -292,6 +322,12 @@ export default function BookDetailView() {
             <div>
               <h1>《{detail.book.title}》</h1>
               {detail.book.author ? <p className="muted">{detail.book.author}</p> : null}
+              <Space style={{ marginTop: 4 }}>
+                <Tag color={detail.book.mode === 'light' ? 'arcoblue' : 'green'}>
+                  {detail.book.mode === 'light' ? '浅读 · 只记触动' : '深耕 · 读透它'}
+                </Tag>
+                {detail.book.modeLocked ? <Tag>动笔后已锁定模式</Tag> : null}
+              </Space>
             </div>
             <Space>
               <Button onClick={() => navigate('/books')}>返回书库</Button>
@@ -349,15 +385,21 @@ export default function BookDetailView() {
 
           {/* 当前层编辑区 */}
           {currentLayerObj ? (
-            <Card title={layerTitles[currentLayerObj.layer].name} style={{ marginBottom: 16 }}>
+            <Card title={layerMeta(currentLayerObj.layer).name} style={{ marginBottom: 16 }}>
               <p className="muted" style={{ marginBottom: 10 }}>
-                {layerTitles[currentLayerObj.layer].hint}
+                {layerMeta(currentLayerObj.layer).hint}
+                {detail.book.mode === 'light'
+                  ? `（浅读填空，${layerMeta(currentLayerObj.layer).max} 字内）`
+                  : ''}
               </p>
 
               {/* 只读（已完成） */}
               {currentLayerObj.status === 'completed' ? (
                 <div className="layer-readonly">
                   <p>{currentLayerObj.content}</p>
+                  {currentLayerObj.touched ? (
+                    <p className="muted" style={{ marginTop: 8 }}>💛 这一层有感触：{currentLayerObj.touched}</p>
+                  ) : null}
                   <p className="muted" style={{ marginTop: 8 }}>
                     ✅ 已完成于 {formatDate(currentLayerObj.completedAt)}（提交即定格）
                   </p>
@@ -368,10 +410,26 @@ export default function BookDetailView() {
                     value={layerInputs[currentLayerObj.layer] ?? ''}
                     onChange={(v) => setLayerInputs((prev) => ({ ...prev, [currentLayerObj.layer]: v }))}
                     rows={currentLayerObj.layer === 5 ? 12 : 6}
-                    maxLength={layerTitles[currentLayerObj.layer].max}
-                    showWordLimit={!!layerTitles[currentLayerObj.layer].max}
-                    placeholder={layerTitles[currentLayerObj.layer].hint}
+                    maxLength={layerMeta(currentLayerObj.layer).max}
+                    showWordLimit={!!layerMeta(currentLayerObj.layer).max}
+                    placeholder={layerMeta(currentLayerObj.layer).hint}
                   />
+                  {/* 浅读专属：感触位（选填，无感触可留白） */}
+                  {detail.book.mode === 'light' ? (
+                    <div style={{ marginTop: 10 }}>
+                      <p className="muted" style={{ marginBottom: 6 }}>
+                        这一层，有感触的地方（选填）：读到哪想起了什么？真实的感触无法空话
+                      </p>
+                      <Input.TextArea
+                        value={touchedInputs[currentLayerObj.layer] ?? ''}
+                        onChange={(v) => setTouchedInputs((prev) => ({ ...prev, [currentLayerObj.layer]: v }))}
+                        rows={2}
+                        maxLength={200}
+                        showWordLimit
+                        placeholder="无感触可留白，不强制"
+                      />
+                    </div>
+                  ) : null}
                   <Space style={{ marginTop: 12 }} wrap>
                     <Button onClick={saveDraft}>保存进度</Button>
                     <Button type="primary" onClick={completeLayer}>

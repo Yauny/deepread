@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Form, Input, Message, Space, Upload } from '@arco-design/web-react'
+import { Button, Form, Input, Message, Radio, Space, Upload } from '@arco-design/web-react'
 import { createStore, StoreError } from '@/store/store'
+import type { BookMode } from '@/store/types'
 
 export default function BookAddView() {
   const navigate = useNavigate()
@@ -9,6 +10,7 @@ export default function BookAddView() {
 
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
+  const [mode, setMode] = useState<BookMode>('light')
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -22,7 +24,7 @@ export default function BookAddView() {
     }
     setSubmitting(true)
     try {
-      const book = await store.addBook({ title: title.trim(), author: author.trim() })
+      const book = await store.addBook({ title: title.trim(), author: author.trim(), mode })
       if (coverFile) {
         await store.uploadCover(book.id, coverFile)
       }
@@ -66,6 +68,16 @@ export default function BookAddView() {
         </Form.Item>
         <Form.Item label="作者（选填）">
           <Input value={author} onChange={setAuthor} placeholder="输入作者" maxLength={50} allowClear />
+        </Form.Item>
+        <Form.Item label="这本书，你想读到什么程度？" required>
+          <Radio.Group type="button" value={mode} onChange={setMode}>
+            <Radio value="light">浅读 · 只记触动</Radio>
+            <Radio value="deep">深耕 · 读透它</Radio>
+          </Radio.Group>
+          <p className="muted" style={{ marginTop: 6 }}>
+            浅读：每层填空 ≤150 字 + 感触位，记住打动你的；深耕：五层完整输出，直到能讲给别人听。
+            动笔后模式锁定，不可更改。
+          </p>
         </Form.Item>
         <Form.Item label="封面（选填）">
           <Space align="start">

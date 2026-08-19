@@ -10,9 +10,21 @@ import type {
   BookDetail,
   Dashboard,
   ExportPayload,
+  Goal,
+  GoalCategory,
+  GoalReview,
+  GoalStep,
+  Habit,
+  HabitLog,
+  Insights,
   Layer,
+  Note,
+  OnboardingStatus,
   Recall,
   RecallNextDue,
+  Reflection,
+  Review,
+  ReviewNextDue,
   StuckPoint,
 } from './types'
 
@@ -42,7 +54,7 @@ async function wrap<T>(fn: () => Promise<T>): Promise<T> {
 
 export interface Store {
   // 书籍
-  addBook(input: { title: string; author?: string }): Promise<Book>
+  addBook(input: { title: string; author?: string; mode?: 'light' | 'deep' }): Promise<Book>
   softDeleteBook(id: string, reason?: string): Promise<Book>
   restoreBook(id: string): Promise<Book>
   hardDeleteBook(id: string): Promise<void>
@@ -52,7 +64,7 @@ export interface Store {
   uploadCover(id: string, file: File): Promise<Book>
 
   // 层
-  saveLayerDraft(bookId: string, layer: number, content: string): Promise<Layer>
+  saveLayerDraft(bookId: string, layer: number, content: string, touched?: string): Promise<Layer>
   completeLayer(bookId: string, layer: number): Promise<Layer>
 
   // 闪回
@@ -65,9 +77,62 @@ export interface Store {
 
   // 看板 / 导入导出 / 设置
   dashboard(): Promise<Dashboard>
+  insights(): Promise<Insights>
+  onboardingStatus(): Promise<OnboardingStatus>
   exportData(): Promise<ExportPayload>
   importData(payload: unknown): Promise<{ imported: number; ignored: number; message: string }>
   resetAll(): Promise<void>
+
+  // ---- 扎根（Zhagen）----
+
+  // 目标
+  listGoals(): Promise<{ items: Goal[]; activeCount: number }>
+  createGoal(input: {
+    title: string
+    category: GoalCategory
+    reason?: string
+    steps: string[]
+    rewardKind?: 'spend' | 'rest' | null
+    rewardAmount?: number | null
+    reviewIntervalDays?: number
+  }): Promise<Goal>
+  getGoalDetail(id: string): Promise<{ goal: Goal; steps: GoalStep[]; reviews: GoalReview[] }>
+  updateStepStatus(goalId: string, seq: number, status: 'todo' | 'doing' | 'done'): Promise<GoalStep>
+  submitGoalReview(goalId: string, input: { progress: string; blocked: string; nextAction: string }): Promise<{ review: GoalReview; hint: string | null }>
+  markGoalDone(goalId: string, input?: { rewardKind?: 'spend' | 'rest'; rewardAmount?: number }): Promise<Goal>
+  abandonGoal(goalId: string, farewell?: string): Promise<Goal>
+  pauseGoal(goalId: string): Promise<Goal>
+  resumeGoal(goalId: string): Promise<Goal>
+
+  // 反思
+  getReflection(date: string): Promise<Reflection>
+  submitReflection(input: Partial<Reflection>): Promise<Reflection>
+
+  // 笔记（捕捉 / 问题池）
+  createNote(input: {
+    content: string
+    kind: 'capture' | 'question'
+    linkedBookId?: string | null
+    linkedGoalId?: string | null
+  }): Promise<Note>
+  updateNote(id: string, content: string): Promise<Note>
+  graduateNote(id: string, kind: 'figured' | 'let_go'): Promise<Note>
+  weekQuestions(): Promise<{ count: number; items: Note[] }>
+  openQuestions(): Promise<{ items: Note[] }>
+
+  // 周/月回顾
+  reviewNext(type: 'weekly' | 'monthly'): Promise<ReviewNextDue>
+  listReviews(type: 'weekly' | 'monthly'): Promise<{ items: Review[] }>
+  submitReview(type: 'weekly' | 'monthly', answers: string[]): Promise<{ review: Review; awakened: Note[] }>
+
+  // 习惯
+  listHabits(): Promise<{ items: Habit[] }>
+  createHabit(input: { name: string; frequency: 'daily' | 'weekly'; weeklyTarget?: number }): Promise<Habit>
+  logHabit(habitId: string, date?: string): Promise<HabitLog>
+  undoHabitLog(habitId: string, date?: string): Promise<void>
+  pauseHabit(habitId: string, reason?: string): Promise<{ habit: Habit; hint: string | null }>
+  resumeHabit(habitId: string): Promise<Habit>
+  archiveHabit(habitId: string): Promise<Habit>
 }
 
 export function createStore(): Store {
@@ -83,8 +148,8 @@ export function createStore(): Store {
     uploadCover: (id, file) => wrap(() => api.uploadCover(id, file)),
 
     // ---- 层 ----
-    saveLayerDraft: (bookId, layer, content) =>
-      wrap(async () => (await api.saveLayer(bookId, layer, content)).layer),
+    saveLayerDraft: (bookId, layer, content, touched) =>
+      wrap(async () => (await api.saveLayer(bookId, layer, content, touched)).layer),
     completeLayer: (bookId, layer) =>
       wrap(async () => (await api.completeLayer(bookId, layer)).layer),
 
@@ -98,8 +163,46 @@ export function createStore(): Store {
 
     // ---- 看板 / 导入导出 ----
     dashboard: () => wrap(() => api.dashboard()),
+    insights: () => wrap(() => api.insights()),
+    onboardingStatus: () => wrap(() => api.onboardingStatus()),
     exportData: () => wrap(() => api.exportData()),
     importData: (payload) => wrap(() => api.importData(payload)),
     resetAll: () => wrap(() => api.resetAll()),
+
+    // ---- 扎根：目标 ----
+    listGoals: () => wrap(() => api.listGoals()),
+    createGoal: (input) => wrap(() => api.createGoal(input)),
+    getGoalDetail: (id) => wrap(() => api.getGoalDetail(id)),
+    updateStepStatus: (goalId, seq, status) => wrap(() => api.updateStepStatus(goalId, seq, status)),
+    submitGoalReview: (goalId, input) => wrap(() => api.submitGoalReview(goalId, input)),
+    markGoalDone: (goalId, input) => wrap(() => api.markGoalDone(goalId, input)),
+    abandonGoal: (goalId, farewell) => wrap(() => api.abandonGoal(goalId, farewell)),
+    pauseGoal: (goalId) => wrap(() => api.pauseGoal(goalId)),
+    resumeGoal: (goalId) => wrap(() => api.resumeGoal(goalId)),
+
+    // ---- 扎根：反思 ----
+    getReflection: (date) => wrap(() => api.getReflection(date)),
+    submitReflection: (input) => wrap(() => api.submitReflection(input)),
+
+    // ---- 扎根：笔记 ----
+    createNote: (input) => wrap(() => api.createNote(input)),
+    updateNote: (id, content) => wrap(() => api.updateNote(id, content)),
+    graduateNote: (id, kind) => wrap(() => api.graduateNote(id, kind)),
+    weekQuestions: () => wrap(() => api.weekQuestions()),
+    openQuestions: () => wrap(() => api.openQuestions()),
+
+    // ---- 扎根：周/月回顾 ----
+    reviewNext: (type) => wrap(() => api.reviewNext(type)),
+    listReviews: (type) => wrap(() => api.listReviews(type)),
+    submitReview: (type, answers) => wrap(() => api.submitReview(type, answers)),
+
+    // ---- 扎根：习惯 ----
+    listHabits: () => wrap(() => api.listHabits()),
+    createHabit: (input) => wrap(() => api.createHabit(input)),
+    logHabit: (habitId, date) => wrap(() => api.logHabit(habitId, date)),
+    undoHabitLog: (habitId, date) => wrap(() => api.undoHabitLog(habitId, date)),
+    pauseHabit: (habitId, reason) => wrap(() => api.pauseHabit(habitId, reason)),
+    resumeHabit: (habitId) => wrap(() => api.resumeHabit(habitId)),
+    archiveHabit: (habitId) => wrap(() => api.archiveHabit(habitId)),
   }
 }
