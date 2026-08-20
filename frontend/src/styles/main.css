@@ -1,25 +1,34 @@
 /* ============================================================
    扎根（Zhagen）· 暖纸色移动端优先
-   设计令牌：暖纸底 + 墨色字 + 赭橙强调（沿用深读色板）
+   设计令牌：暖纸底 + 墨色字 + 苔绿强调（PRD §1.2 品牌色）
    框架：React + Arco Design（@arco-design/web-react）
    ============================================================ */
 
 :root {
-  /* 暖纸色系 */
+  /* 暖纸色系（手账美学：暖纸米底 + 墨色文字 + 苔绿品牌色，PRD §1.2） */
   --paper: #f6efe2;          /* 页面底色（暖纸） */
   --paper-deep: #ede2cd;     /* 分区底色 */
   --card: #fffdf7;           /* 卡片表面 */
   --ink: #3d362b;            /* 主文字（墨色） */
   --ink-soft: #6b6254;       /* 次级文字 */
-  --ink-faint: #9a907f;      /* 弱文字/占位 */
+  --ink-faint: #857b69;      /* 弱文字/占位（≥4.5:1） */
   --line: #e2d8c4;           /* 分割线 */
-  --accent: #b3541e;         /* 主强调（赭橙） */
-  --accent-soft: #f0dcc8;    /* 强调浅底 */
-  --warn: #c98a00;           /* 警告/逾期（橙） */
+  --accent: #4a6650;         /* 主强调（苔绿，PRD 品牌色） */
+  --accent-deep: #3c5442;    /* 强调深一档（hover/按下） */
+  --accent-soft: #e4ebdd;    /* 强调浅底 */
+  --accent-soft-deep: #d3dfca; /* 强调浅底（hover） */
+  --warn: #c98a00;           /* 警告/逾期（琥珀，与苔绿区分） */
   --warn-soft: #f7ecd2;      /* 警告浅底 */
   --stuck: #e8d68a;          /* 卡住点黄底 */
-  --ok: #4e7d4e;             /* 完成（绿） */
+  --ok: #3a8a54;             /* 完成（印章绿，与品牌苔绿拉开） */
+  --ok-soft: #e3efe4;        /* 完成浅底 */
   --danger: #b3402e;         /* 危险操作 */
+
+  /* 阴影与交互令牌 */
+  --shadow-card: 0 1px 2px rgba(61, 54, 43, .04), 0 10px 28px rgba(61, 54, 43, .06);
+  --shadow-pop: 0 24px 64px rgba(61, 54, 43, .14);
+  --ring: 0 0 0 3px rgba(74, 102, 80, .16);
+  --ease: cubic-bezier(.22, .68, 0, 1);
 
   /* 尺寸 */
   --radius: 12px;
@@ -28,19 +37,25 @@
   /* 字体 */
   --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
           system-ui, -apple-system, sans-serif;
+}
 
-  /* ---------- Arco Design 主题覆盖（赭橙主色 + 暖纸背景） ---------- */
-  /* 主色板（默认主题品牌为 arcoblue，覆盖其色阶即全局换肤） */
-  --arcoblue-1: #f5e8da;
-  --arcoblue-2: #edd5c3;
-  --arcoblue-3: #e5c2ac;
-  --arcoblue-4: #d08f68;
-  --arcoblue-5: #c46f41;
-  --arcoblue-6: #b3541e;   /* 主色 */
-  --arcoblue-7: #9a4717;
-  --arcoblue-8: #8f4317;
-  --arcoblue-9: #713415;
-  --arcoblue-10: #5a2a12;
+/* Arco 默认主题在 body 选择器上定义调色板；仅 :root 覆盖会被 body 的
+   默认值沿继承链覆盖（按钮等组件位于 body 内），必须同时命中 :root, body */
+:root,
+body {
+  /* ---------- Arco Design 主题覆盖（苔绿主色 + 暖纸背景） ---------- */
+  /* 主色板：Arco 变量必须是 RGB 三元组（使用处为 rgb(var(--arcoblue-n))），
+     若写成 hex 则 rgb(#4a6650) 非法，按钮/聚焦环/评分等全部失效 */
+  --arcoblue-1: 238, 242, 233;
+  --arcoblue-2: 221, 230, 212;
+  --arcoblue-3: 201, 216, 189;
+  --arcoblue-4: 159, 184, 146;
+  --arcoblue-5: 111, 143, 107;
+  --arcoblue-6: 74, 102, 80;   /* 主色（苔绿 #4a6650） */
+  --arcoblue-7: 63, 89, 68;
+  --arcoblue-8: 55, 77, 59;
+  --arcoblue-9: 44, 63, 48;
+  --arcoblue-10: 34, 50, 38;
 
   /* 语义色 */
   --color-bg-1: var(--paper);
@@ -69,9 +84,32 @@ body {
   color: var(--ink);
   line-height: 1.6;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-deep); }
+
+::selection { background: var(--accent-soft-deep); color: var(--accent-deep); }
+
+/* 键盘可达焦点：全局苔绿环（触屏不显示） */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 暖纸浏览器表面：滚动条跟随主题 */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+  border: 2px solid var(--paper);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent-soft-deep); }
+::-webkit-scrollbar-track { background: transparent; }
 
 /* Arco 布局透明化，露出暖纸底色 */
 .arco-layout,
@@ -84,7 +122,9 @@ a { color: var(--accent); text-decoration: none; }
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 16px;
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .zg-brand { display: flex; align-items: center; gap: 8px; }
@@ -113,6 +153,7 @@ a { color: var(--accent); text-decoration: none; }
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 100;
+  box-shadow: 0 -8px 24px rgba(61, 54, 43, .05);
 }
 .tab-item {
   flex: 1;
@@ -123,9 +164,11 @@ a { color: var(--accent); text-decoration: none; }
   color: var(--ink-soft);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: color .2s var(--ease);
 }
-.tab-item .tab-icon { font-size: 19px; line-height: 1; }
+.tab-item .tab-icon { font-size: 19px; line-height: 1; transition: transform .2s var(--ease); }
 .tab-item.active { color: var(--accent); font-weight: 700; }
+.tab-item:active .tab-icon { transform: scale(.88); }
 /* 中心＋捕捉：圆钮突出 */
 .tab-item.center { position: relative; }
 .tab-item.center .tab-icon {
@@ -134,7 +177,7 @@ a { color: var(--accent); text-decoration: none; }
   background: var(--accent); color: #fff;
   border-radius: 20px;
   margin-top: -14px;
-  box-shadow: 0 4px 10px rgba(179, 84, 30, .35);
+  box-shadow: 0 4px 12px rgba(74, 102, 80, .32);
   font-size: 22px;
 }
 .tab-item.center.active .tab-icon { background: var(--accent-soft); color: var(--accent); }
@@ -165,7 +208,9 @@ a { color: var(--accent); text-decoration: none; }
     font-size: 14px;
     border-radius: var(--radius-sm);
   }
+  .zg-sidebar-nav .tab-item { transition: background .18s var(--ease), color .18s var(--ease); }
   .zg-sidebar-nav .tab-item:hover { background: var(--paper-deep); }
+  .zg-sidebar-nav .tab-item.active:hover { background: var(--accent-soft); }
   .zg-sidebar-nav .tab-item.active { background: var(--accent-soft); }
   .zg-sidebar-nav .tab-icon { font-size: 18px; }
   /* 中心＋捕捉在侧边栏不悬浮 */
@@ -200,7 +245,7 @@ a { color: var(--accent); text-decoration: none; }
   width: 8px; height: 8px;
   border-radius: 50%;
   background: var(--line);
-  transition: background .2s ease, transform .2s ease;
+  transition: background .25s var(--ease), transform .25s var(--ease);
 }
 .onb-dot.active { background: var(--accent); transform: scale(1.25); }
 .onb-card {
@@ -210,7 +255,12 @@ a { color: var(--accent); text-decoration: none; }
   border-radius: 20px;
   padding: 40px 28px;
   text-align: center;
-  box-shadow: 0 18px 48px rgba(61, 54, 43, .08);
+  box-shadow: var(--shadow-pop);
+  animation: onb-rise .4s var(--ease) both;
+}
+@keyframes onb-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .onb-logo {
   width: 56px; height: 56px;
@@ -236,9 +286,10 @@ a { color: var(--accent); text-decoration: none; }
   border-radius: var(--radius);
   padding: 20px;
   margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
 }
-.card h2 { font-size: 18px; margin-bottom: 10px; }
-.muted { color: var(--ink-soft); font-size: 13px; }
+.card h2 { font-size: 17px; font-weight: 700; letter-spacing: .3px; margin-bottom: 10px; }
+.muted { color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
 
 /* Arco Card 适配：替换手写 .card div */
 .arco-card {
@@ -246,7 +297,13 @@ a { color: var(--accent); text-decoration: none; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   margin-bottom: 16px;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
+}
+.arco-card-hoverable:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-soft-deep);
+  box-shadow: 0 4px 8px rgba(61, 54, 43, .05), 0 16px 36px rgba(61, 54, 43, .10);
 }
 .arco-card .arco-card-header {
   border-bottom: 1px solid var(--line);
@@ -259,13 +316,45 @@ a { color: var(--accent); text-decoration: none; }
 }
 .arco-card .arco-card-body { padding: 16px 20px; }
 
+/* Arco 控件：暖纸化 + 苔绿细节（按钮/输入/弹窗/标签） */
+.arco-btn { border-radius: 8px; font-weight: 500; }
+.arco-btn-primary { box-shadow: 0 2px 8px rgba(74, 102, 80, .22); }
+.arco-btn-primary:hover { box-shadow: 0 4px 14px rgba(74, 102, 80, .28); }
+.arco-input,
+.arco-textarea {
+  background: var(--card);
+  border-radius: 8px;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.arco-input:hover,
+.arco-textarea:hover { border-color: var(--accent-soft-deep); }
+.arco-modal {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-pop);
+}
+.arco-modal-header { border-bottom: 1px solid var(--line); }
+.arco-modal-footer { border-top: 1px solid var(--line); }
+.arco-tag { border-radius: 999px; }
+.arco-rate .arco-rate-character { transition: transform .15s var(--ease); }
+.arco-rate .arco-rate-character-active { transform: scale(1.08); }
+
+/* 列表行（TodayView 回顾/闪回/卡住等） */
+.sub-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sub-item:last-child { border-bottom: none; }
+.sub-item p { margin: 0; }
+
 .page-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
 }
-.page-head h1 { font-size: 22px; }
+.page-head h1 { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
 
 /* 状态徽标 */
 .badge {
@@ -277,7 +366,7 @@ a { color: var(--accent); text-decoration: none; }
   color: var(--accent);
 }
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
-.badge.ok { background: #e4efe4; color: var(--ok); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
 
 /* 警告横幅 */
 .banner {
@@ -369,6 +458,12 @@ a { color: var(--accent); text-decoration: none; }
   padding: 14px 16px;
   margin-bottom: 14px;
   cursor: pointer;
+  transition: border-color .2s var(--ease), background .2s var(--ease), transform .2s var(--ease);
+}
+.reflect-entry:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
 }
 .reflect-entry .reflect-mood {
   display: flex; gap: 4px; font-size: 16px;
@@ -401,6 +496,7 @@ a { color: var(--accent); text-decoration: none; }
   border: 1px solid #f0dcb8;
   font-size: 14px;
   display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 2px 8px rgba(201, 138, 0, .10);
 }
 .reward-card .reward-emoji { font-size: 22px; }
 .step-row {
@@ -600,7 +696,7 @@ a { color: var(--accent); text-decoration: none; }
 .book-card:hover {
   transform: translateY(-3px);
   border-color: var(--accent-soft);
-  box-shadow: 0 10px 24px rgba(179, 84, 30, .14);
+  box-shadow: 0 10px 24px rgba(74, 102, 80, .14);
 }
 .book-card:hover .book-title-text { color: var(--accent); }
 .book-card:hover .book-accent { opacity: 1; width: 6px; }
@@ -639,11 +735,12 @@ a { color: var(--accent); text-decoration: none; }
 .stuck-list { display: flex; flex-direction: column; gap: 8px; }
 .stuck-list .arco-list-item { padding: 10px 12px; }
 .stuck-item { background: var(--stuck); border-radius: 8px; }
-.stuck-item.resolved { background: #eef3e6; opacity: .75; }
+.stuck-item.resolved { background: var(--ok-soft); opacity: .8; }
 
 /* ---------- 移动端微调 ---------- */
 @media (max-width: 767px) {
   .card { padding: 14px; }
+  .arco-card .arco-card-body { padding: 14px 16px; }
   .page-head h1 { font-size: 19px; }
   .zg-main { padding: 14px 14px calc(72px + env(safe-area-inset-bottom)); }
 }
