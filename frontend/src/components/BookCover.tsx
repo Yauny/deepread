@@ -23,7 +23,15 @@ function hashTitle(title: string): number {
   return h
 }
 
-export default function BookCover({ title, cover, size = 'md' }: { title: string; cover?: string; size?: 'md' | 'lg' }) {
+export default function BookCover({
+  title,
+  cover,
+  size = 'md',
+}: {
+  title: string
+  cover?: string
+  size?: 'sm' | 'md' | 'lg'
+}) {
   const palette = PALETTES[hashTitle(title || '书') % PALETTES.length]
   const first = (title || '书').trim().charAt(0) || '书'
 

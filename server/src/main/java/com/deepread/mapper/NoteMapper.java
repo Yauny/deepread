@@ -34,4 +34,19 @@ public interface NoteMapper extends BaseMapper<Note> {
     /** 全部沉淀（时间胶囊回放池：notes 层 + 层内容由各层表聚合） */
     @Select("SELECT COUNT(*) FROM notes WHERE created_at >= #{since}")
     long countNotesSince(@Param("since") LocalDateTime since);
+
+    /** 管理台检索：kind / status / 内容关键词（全为可空条件），按创建时间倒序限量 */
+    @Select("<script>" +
+            "SELECT * FROM notes" +
+            "<where>" +
+            "<if test=\"kind != null and kind != ''\"> AND kind = #{kind}</if>" +
+            "<if test=\"status != null and status != ''\"> AND status = #{status}</if>" +
+            "<if test=\"keyword != null and keyword != ''\"> AND content LIKE CONCAT('%', #{keyword}, '%')</if>" +
+            "</where>" +
+            "ORDER BY created_at DESC LIMIT #{limit}" +
+            "</script>")
+    List<Note> search(@Param("kind") String kind,
+                      @Param("status") String status,
+                      @Param("keyword") String keyword,
+                      @Param("limit") int limit);
 }

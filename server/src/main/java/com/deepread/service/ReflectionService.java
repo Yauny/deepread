@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 每日反思业务：日期归档制（date 唯一）；提交后只读；无补记概念。
@@ -62,6 +63,12 @@ public class ReflectionService {
     /** 最近一次反思（回归引导判定） */
     public Reflection findLatest() {
         return reflectionMapper.findLatest();
+    }
+
+    /** 管理台：最近 N 条反思（按日期倒序；limit 越界时收敛到 1-500） */
+    public List<Reflection> listRecent(Integer limit) {
+        int size = limit == null ? 60 : Math.min(Math.max(limit, 1), 500);
+        return reflectionMapper.listRecent(size);
     }
 
     /**

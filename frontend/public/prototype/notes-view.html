@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>扎根 · 笔记库</title>
+  <style>
+    :root {
+      --paper: #f6efe2;
+      --paper-deep: #ede2cd;
+      --card: #fffdf7;
+      --ink: #3d362b;
+      --ink-soft: #6b6254;
+      --ink-faint: #857b69;
+      --line: #e2d8c4;
+      --accent: #4a6650;
+      --accent-deep: #3c5442;
+      --accent-soft: #e4ebdd;
+      --accent-soft-deep: #d3dfca;
+      --warn: #c98a00;
+      --warn-soft: #f7ecd2;
+      --ok: #3a8a54;
+      --ok-soft: #e3efe4;
+      --danger: #b3402e;
+      --shadow-card: 0 1px 2px rgba(61, 54, 43, .04), 0 10px 28px rgba(61, 54, 43, .06);
+      --shadow-pop: 0 24px 64px rgba(61, 54, 43, .14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(.22, .68, 0, 1);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- 布局壳 ---------- */
+    .zg-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    .zg-topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: color-mix(in srgb, var(--paper) 86%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .zg-brand { display: flex; align-items: center; gap: 8px; }
+    .zg-logo {
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--accent); color: #fff;
+      font-size: 15px; font-weight: 800;
+      border-radius: 8px;
+    }
+    .zg-name { font-size: 18px; font-weight: 800; letter-spacing: 3px; }
+    .zg-topbar-sub { font-size: 12px; color: var(--ink-soft); }
+    .zg-main {
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 16px calc(82px + env(safe-area-inset-bottom));
+    }
+    .zg-tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      display: flex;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 100;
+      box-shadow: 0 -8px 24px rgba(61, 54, 43, .05);
+    }
+    .tab-item {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2px;
+      padding: 9px 0 7px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color .2s var(--ease);
+      text-decoration: none;
+    }
+    .tab-item .tab-icon { font-size: 19px; line-height: 1; transition: transform .2s var(--ease); }
+    .tab-item.active { color: var(--accent); font-weight: 700; }
+    .tab-item:active .tab-icon { transform: scale(.88); }
+    .tab-item.center { position: relative; }
+    .tab-item.center .tab-icon {
+      width: 42px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--accent); color: #fff;
+      border-radius: 20px;
+      margin-top: -14px;
+      box-shadow: 0 4px 12px rgba(74, 102, 80, .32);
+      font-size: 22px;
+    }
+
+    /* ---------- 桌面侧边栏 ---------- */
+    .zg-sidebar { display: none; }
+    @media (min-width: 768px) {
+      .zg-shell { flex-direction: row; }
+      .zg-topbar, .zg-tabbar { display: none; }
+      .zg-sidebar {
+        position: sticky; top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        width: 216px;
+        flex-shrink: 0;
+        display: flex; flex-direction: column;
+        padding: 24px 16px;
+        background: var(--card);
+        border-right: 1px solid var(--line);
+      }
+      .zg-sidebar .zg-name { letter-spacing: 4px; }
+      .zg-sidebar-nav {
+        margin-top: 28px;
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .zg-sidebar-nav .tab-item {
+        flex-direction: row; justify-content: flex-start;
+        gap: 12px;
+        padding: 11px 14px;
+        font-size: 14px;
+        border-radius: var(--radius-sm);
+        transition: background .18s var(--ease), color .18s var(--ease);
+      }
+      .zg-sidebar-nav .tab-item:hover { background: var(--paper-deep); }
+      .zg-sidebar-nav .tab-item.active { background: var(--accent-soft); }
+      .zg-sidebar-nav .tab-item.active:hover { background: var(--accent-soft); }
+      .zg-sidebar-nav .tab-icon { font-size: 18px; }
+      .zg-sidebar-nav .tab-item.center .tab-icon {
+        width: 30px; height: 30px;
+        margin-top: 0;
+        border-radius: 10px;
+      }
+      .zg-sidebar-foot { margin-top: auto; font-size: 12px; color: var(--ink-faint); padding-left: 4px; }
+      .zg-main { max-width: 760px; margin: 0 auto; padding: 32px 32px 64px; }
+    }
+
+    /* ---------- 通用 ---------- */
+    .page-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .page-title {
+      font-size: 32px; font-weight: 800; letter-spacing: 2px;
+      line-height: 1.2; position: relative; display: inline-block; padding-bottom: 6px;
+    }
+    .page-title::after {
+      content: "";
+      position: absolute; left: 0; bottom: 0;
+      width: 56px; height: 4px; border-radius: 2px; background: var(--accent);
+    }
+    .muted { color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ---------- 按钮 ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-size: 14px; font-weight: 600;
+      height: 36px;
+      cursor: pointer;
+      transition: background .18s var(--ease), border-color .18s var(--ease), transform .15s var(--ease);
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 2px 8px rgba(74, 102, 80, .22);
+    }
+    .btn-primary:hover { background: var(--accent-deep); box-shadow: 0 4px 14px rgba(74, 102, 80, .28); }
+    .btn-ghost {
+      background: transparent; color: var(--ink-soft);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover { background: var(--paper-deep); color: var(--ink); }
+    .btn-danger { color: var(--danger); background: transparent; border-color: transparent; }
+    .btn-danger:hover { background: rgba(179, 64, 46, .08); }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 13px; }
+    .btn-lg { height: 40px; padding: 0 20px; font-size: 15px; }
+
+    /* ---------- 输入框 ---------- */
+    .input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .input:hover, .input:focus { border-color: var(--accent-soft-deep); }
+    .input:focus { box-shadow: 0 0 0 3px rgba(74, 102, 80, .12); }
+    .input::placeholder { color: var(--ink-faint); }
+
+    /* ---------- 筛选栏 ---------- */
+    .notes-filter-bar {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .notes-search { flex: 1; min-width: 180px; }
+    .notes-tabs {
+      display: inline-flex;
+      background: var(--paper-deep);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+    }
+    .notes-tab {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: background .18s var(--ease), color .18s var(--ease), font-weight .18s var(--ease);
+      border: none; background: transparent;
+      white-space: nowrap;
+    }
+    .notes-tab:hover { color: var(--ink); }
+    .notes-tab.active {
+      background: var(--card);
+      color: var(--accent);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(61, 54, 43, .08);
+    }
+
+    /* ---------- 笔记卡片 ---------- */
+    .note-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
+    }
+    .note-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-soft);
+      box-shadow: 0 10px 24px rgba(74, 102, 80, .14);
+    }
+    .note-card:hover .note-title { color: var(--accent); }
+    .note-card:hover .note-accent { opacity: 1; width: 6px; }
+    .note-accent {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 5px; background: var(--accent); opacity: .85;
+      transition: width .18s var(--ease), opacity .18s var(--ease);
+    }
+    .note-cover {
+      flex-shrink: 0;
+      width: 36px; height: 50px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 4px rgba(61, 54, 43, .08);
+    }
+    .note-cover-ph {
+      flex-shrink: 0;
+      width: 36px; height: 50px;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line);
+      font-size: 16px; font-weight: 700;
+      box-shadow: 0 2px 4px rgba(61, 54, 43, .08);
+    }
+    .note-main { flex: 1; min-width: 0; }
+    .note-header {
+      display: flex; align-items: center; gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .note-title {
+      font-size: 16px; font-weight: 700; color: var(--ink);
+      transition: color .18s var(--ease);
+      line-height: 1.5;
+    }
+    .note-summary {
+      font-size: 14px; line-height: 1.7;
+      color: var(--ink-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .note-meta {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 10px;
+      font-size: 12px; color: var(--ink-faint);
+      flex-wrap: wrap;
+    }
+    .note-book-link {
+      color: var(--ink-soft); font-weight: 600;
+      transition: color .18s var(--ease);
+    }
+    .note-book-link:hover { color: var(--accent); }
+    .note-actions {
+      display: flex; gap: 6px;
+      flex-shrink: 0;
+      opacity: .7;
+      transition: opacity .18s var(--ease);
+    }
+    .note-card:hover .note-actions { opacity: 1; }
+
+    /* ---------- 标签 ---------- */
+    .tag {
+      display: inline-flex; align-items: center;
+      height: 22px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+    }
+    .tag-quote { background: var(--accent-soft); color: var(--accent); }
+    .tag-question { background: var(--warn-soft); color: var(--warn); }
+    .tag-review { background: var(--ok-soft); color: var(--ok); }
+    .tag-excerpt { background: var(--paper-deep); color: var(--ink-soft); }
+
+    /* ---------- 空状态 ---------- */
+    .empty {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      color: var(--ink-faint);
+      text-align: center;
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: .7; }
+    .empty-title { font-size: 16px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+    .empty-desc { font-size: 13px; }
+
+    /* ---------- 图标 ---------- */
+    .icon { display: inline-block; width: 1em; height: 1em; fill: currentColor; }
+
+    /* ---------- 移动端微调 ---------- */
+    @media (max-width: 767px) {
+      .notes-filter-bar { flex-direction: column; align-items: stretch; }
+      .notes-tabs { width: 100%; overflow-x: auto; }
+      .note-actions { opacity: 1; }
+      .card { padding: 14px; }
+      .page-title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="zg-shell">
+    <!-- 移动顶部栏 -->
+    <header class="zg-topbar">
+      <div class="zg-brand"><span class="zg-logo">根</span><span class="zg-name">扎根</span></div>
+      <span class="zg-topbar-sub">每天深一点点</span>
+    </header>
+
+    <!-- 桌面侧边栏 -->
+    <aside class="zg-sidebar">
+      <div class="zg-brand"><span class="zg-logo">根</span><span class="zg-name">扎根</span></div>
+      <nav class="zg-sidebar-nav">
+        <a class="tab-item" href="#"><span class="tab-icon">🏠</span><span>今天</span></a>
+        <a class="tab-item" href="#"><span class="tab-icon">📚</span><span>书库</span></a>
+        <a class="tab-item center" href="#"><span class="tab-icon">＋</span><span>捕捉</span></a>
+        <a class="tab-item" href="#"><span class="tab-icon">🎯</span><span>目标</span></a>
+        <a class="tab-item active" href="#"><span class="tab-icon">📝</span><span>笔记</span></a>
+      </nav>
+      <span class="zg-sidebar-foot">每天深一点点</span>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="zg-main">
+      <!-- 页头 -->
+      <div class="page-head">
+        <h1 class="page-title">笔记库</h1>
+        <button class="btn btn-primary btn-lg">＋ 记录想法</button>
+      </div>
+
+      <!-- 筛选搜索栏 -->
+      <div class="notes-filter-bar">
+        <div class="notes-search">
+          <input class="input" type="text" placeholder="🔍 搜索想法…" />
+        </div>
+        <div class="notes-tabs" role="tablist">
+          <button class="notes-tab active">全部</button>
+          <button class="notes-tab">金句</button>
+          <button class="notes-tab">疑问</button>
+          <button class="notes-tab">复盘</button>
+          <button class="notes-tab">书摘</button>
+        </div>
+      </div>
+
+      <!-- 笔记列表 -->
+      <article class="card note-card">
+        <span class="note-accent"></span>
+        <div class="note-cover-ph" style="background:#f0dcc8;color:#8a3e1e">明</div>
+        <div class="note-main">
+          <div class="note-header">
+            <span class="tag tag-quote">金句</span>
+            <h3 class="note-title">“历史是一面镜子，照见未来也照见自己。”</h3>
+          </div>
+          <p class="note-summary">读到这里突然意识到，很多当下的焦虑，放在更长的时间维度里其实微不足道。值得在复盘时重新翻看。</p>
+          <div class="note-meta">
+            <span>出自<a class="note-book-link" href="#">《明朝那些事儿顶级智慧》</a></span>
+            <span>·</span>
+            <span>3 天前</span>
+            <span>·</span>
+            <span>关联 2 个回闪</span>
+          </div>
+        </div>
+        <div class="note-actions">
+          <button class="btn btn-ghost btn-sm">编辑</button>
+          <button class="btn btn-danger btn-sm">删除</button>
+        </div>
+      </article>
+
+      <article class="card note-card">
+        <span class="note-accent"></span>
+        <div class="note-cover-ph" style="background:#e8eff7;color:#3a5f8a">清</div>
+        <div class="note-main">
+          <div class="note-header">
+            <span class="tag tag-question">疑问</span>
+            <h3 class="note-title">清晰思考是否意味着必须排除所有情绪？</h3>
+          </div>
+          <p class="note-summary">作者强调理性决策，但生活中很多重要决定似乎都离不开直觉。这里是不是应该区分“情绪”与“直觉”？</p>
+          <div class="note-meta">
+            <span>出自<a class="note-book-link" href="#">《清晰思考：将平凡时刻转化为非凡成果》</a></span>
+            <span>·</span>
+            <span>昨天</span>
+            <span>·</span>
+            <span>关联 1 个卡住点</span>
+          </div>
+        </div>
+        <div class="note-actions">
+          <button class="btn btn-ghost btn-sm">编辑</button>
+          <button class="btn btn-danger btn-sm">删除</button>
+        </div>
+      </article>
+
+      <article class="card note-card">
+        <span class="note-accent"></span>
+        <div class="note-cover-ph" style="background:#efe7fb;color:#6b4fb0">富</div>
+        <div class="note-main">
+          <div class="note-header">
+            <span class="tag tag-review">复盘</span>
+            <h3 class="note-title">资产与负债的再理解</h3>
+          </div>
+          <p class="note-summary">以前只把负债理解为欠钱，读完才明白：凡是把钱从你口袋拿走的东西都是负债，哪怕是“看起来像样的东西”。</p>
+          <div class="note-meta">
+            <span>出自<a class="note-book-link" href="#">《富爸爸穷爸爸》</a></span>
+            <span>·</span>
+            <span>5 天前</span>
+            <span>·</span>
+            <span>关联 0 个回闪</span>
+          </div>
+        </div>
+        <div class="note-actions">
+          <button class="btn btn-ghost btn-sm">编辑</button>
+          <button class="btn btn-danger btn-sm">删除</button>
+        </div>
+      </article>
+
+      <article class="card note-card">
+        <span class="note-accent"></span>
+        <div class="note-cover-ph" style="background:#f7e9df;color:#9a4a2a">心</div>
+        <div class="note-main">
+          <div class="note-header">
+            <span class="tag tag-excerpt">书摘</span>
+            <h3 class="note-title">“理财的成功与否，与你的智商关系不大，但与你的习惯关系极大。”</h3>
+          </div>
+          <p class="note-summary">第 3 章第 1 节。打算结合自己的记账习惯做一张对比表。</p>
+          <div class="note-meta">
+            <span>出自<a class="note-book-link" href="#">《金钱心理学（全新增订版）》</a></span>
+            <span>·</span>
+            <span>1 周前</span>
+            <span>·</span>
+            <span>关联 3 个回闪</span>
+          </div>
+        </div>
+        <div class="note-actions">
+          <button class="btn btn-ghost btn-sm">编辑</button>
+          <button class="btn btn-danger btn-sm">删除</button>
+        </div>
+      </article>
+
+      <!-- 空状态示例（默认隐藏，可取消注释查看） -->
+      <!--
+      <div class="card empty">
+        <div class="empty-icon">📝</div>
+        <div class="empty-title">暂无“疑问”笔记</div>
+        <div class="empty-desc">阅读时遇到想不通的地方，把它记录下来，往往会成为最有价值的突破口。</div>
+      </div>
+      -->
+    </main>
+
+    <!-- 移动端底部 Tab -->
+    <nav class="zg-tabbar">
+      <a class="tab-item" href="#"><span class="tab-icon">🏠</span><span>今天</span></a>
+      <a class="tab-item" href="#"><span class="tab-icon">📚</span><span>书库</span></a>
+      <a class="tab-item center" href="#"><span class="tab-icon">＋</span><span>捕捉</span></a>
+      <a class="tab-item" href="#"><span class="tab-icon">🎯</span><span>目标</span></a>
+      <a class="tab-item active" href="#"><span class="tab-icon">📝</span><span>笔记</span></a>
+    </nav>
+  </div>
+
+  <script>
+    // Tab 切换简单演示
+    const tabs = document.querySelectorAll('.notes-tab');
+    tabs.forEach(t => {
+      t.addEventListener('click', () => {
+        tabs.forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -101,6 +101,45 @@ public class NoteService {
         return noteMapper.listDormantQuestions(now.minusDays(DORMANT_DAYS));
     }
 
+    /**
+     * 管理台检索：按 kind / status / 内容关键词查全部笔记（倒序限量）。
+     * 沉睡标记为展示层派生，与问题池保持一致。
+     */
+    public List<Note> search(String kind, String status, String keyword, int limit, LocalDateTime now) {
+        String k = blankToNull(kind);
+        if (k != null && !"capture".equals(k) && !"question".equals(k)) {
+            throw ApiException.invalidKind("笔记");
+        }
+        String st = blankToNull(status);
+        if (st != null && !"open".equals(st) && !"graduated".equals(st)) {
+            throw ApiException.invalidKind("笔记状态");
+        }
+        String kw = keyword == null ? null : keyword.trim();
+        int size = limit <= 0 ? 200 : Math.min(limit, 1000);
+        List<Note> items = noteMapper.search(k, st, kw, size);
+        markDormant(items, now);
+        return items;
+    }
+
+    /** 删除笔记（管理台：误记/重复的清理入口，物理删除） */
+    public void delete(String noteId) {
+        Note note = getNote(noteId);
+        noteMapper.deleteById(note.getId());
+    }
+
+    /** 管理台统计：按 status 计数（open 在想 / graduated 已毕业） */
+    public java.util.Map<String, Long> countByStatus(LocalDateTime now) {
+        java.util.Map<String, Long> counts = new java.util.LinkedHashMap<>();
+        counts.put("total", noteMapper.selectCount(null));
+        LambdaQueryWrapper<Note> open = new LambdaQueryWrapper<>();
+        open.eq(Note::getStatus, "open");
+        counts.put("open", noteMapper.selectCount(open));
+        LambdaQueryWrapper<Note> week = new LambdaQueryWrapper<>();
+        week.ge(Note::getCreatedAt, startOfWeek(now));
+        counts.put("week", noteMapper.selectCount(week));
+        return counts;
+    }
+
     public Note getNote(String id) {
         Note note = noteMapper.selectById(id);
         if (note == null) throw ApiException.notFound("笔记");

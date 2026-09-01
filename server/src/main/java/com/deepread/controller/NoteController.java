@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -40,6 +41,28 @@ public class NoteController {
     public Note graduate(@PathVariable String id, @RequestBody Map<String, Object> body) {
         String kind = body.get("kind") == null ? "figured" : String.valueOf(body.get("kind"));
         return noteService.graduate(id, kind);
+    }
+
+    /**
+     * GET /api/notes?kind=&status=&q=&limit= —— 管理台检索（全部笔记，倒序）。
+     * 注意：/questions 与 /questions/week 路径更具体，优先于本通配列表。
+     */
+    @GetMapping
+    public Map<String, Object> search(@RequestParam(required = false) String kind,
+                                      @RequestParam(required = false) String status,
+                                      @RequestParam(required = false) String q,
+                                      @RequestParam(required = false) Integer limit) {
+        LocalDateTime now = LocalDateTime.now();
+        List<Note> items = noteService.search(kind, status, q, limit == null ? 200 : limit, now);
+        return Map.of(
+                "items", items,
+                "counts", noteService.countByStatus(now));
+    }
+
+    /** DELETE /api/notes/:id —— 删除笔记（管理台清理入口） */
+    @DeleteMapping("/{id}")
+    public void remove(@PathVariable String id) {
+        noteService.delete(id);
     }
 
     /** GET /api/notes/questions/week —— 本周问题增量（"这周，你在想 N 件事"） */

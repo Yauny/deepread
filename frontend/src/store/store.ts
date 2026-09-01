@@ -79,6 +79,7 @@ export interface Store {
   dashboard(): Promise<Dashboard>
   insights(): Promise<Insights>
   onboardingStatus(): Promise<OnboardingStatus>
+  health(): Promise<{ status: string; time?: string }>
   exportData(): Promise<ExportPayload>
   importData(payload: unknown): Promise<{ imported: number; ignored: number; message: string }>
   resetAll(): Promise<void>
@@ -107,6 +108,7 @@ export interface Store {
   // 反思
   getReflection(date: string): Promise<Reflection>
   submitReflection(input: Partial<Reflection>): Promise<Reflection>
+  listReflections(limit?: number): Promise<Reflection[]>
 
   // 笔记（捕捉 / 问题池）
   createNote(input: {
@@ -119,6 +121,13 @@ export interface Store {
   graduateNote(id: string, kind: 'figured' | 'let_go'): Promise<Note>
   weekQuestions(): Promise<{ count: number; items: Note[] }>
   openQuestions(): Promise<{ items: Note[] }>
+  searchNotes(params: {
+    kind?: string
+    status?: string
+    q?: string
+    limit?: number
+  }): Promise<{ items: Note[]; counts: { total: number; open: number; week: number } }>
+  deleteNote(id: string): Promise<void>
 
   // 周/月回顾
   reviewNext(type: 'weekly' | 'monthly'): Promise<ReviewNextDue>
@@ -127,6 +136,7 @@ export interface Store {
 
   // 习惯
   listHabits(): Promise<{ items: Habit[] }>
+  listHabitLogs(days?: number): Promise<HabitLog[]>
   createHabit(input: { name: string; frequency: 'daily' | 'weekly'; weeklyTarget?: number }): Promise<Habit>
   logHabit(habitId: string, date?: string): Promise<HabitLog>
   undoHabitLog(habitId: string, date?: string): Promise<void>
@@ -135,8 +145,11 @@ export interface Store {
   archiveHabit(habitId: string): Promise<Habit>
 }
 
+let cachedStore: Store | null = null
+
 export function createStore(): Store {
-  return {
+  if (cachedStore) return cachedStore
+  cachedStore = {
     // ---- 书籍 ----
     addBook: (input) => wrap(() => api.addBook(input)),
     softDeleteBook: (id, reason) => wrap(() => api.abandonBook(id, reason)),
@@ -165,6 +178,7 @@ export function createStore(): Store {
     dashboard: () => wrap(() => api.dashboard()),
     insights: () => wrap(() => api.insights()),
     onboardingStatus: () => wrap(() => api.onboardingStatus()),
+    health: () => wrap(() => api.health()),
     exportData: () => wrap(() => api.exportData()),
     importData: (payload) => wrap(() => api.importData(payload)),
     resetAll: () => wrap(() => api.resetAll()),
@@ -183,6 +197,7 @@ export function createStore(): Store {
     // ---- 扎根：反思 ----
     getReflection: (date) => wrap(() => api.getReflection(date)),
     submitReflection: (input) => wrap(() => api.submitReflection(input)),
+    listReflections: (limit) => wrap(async () => (await api.listReflections(limit)).items),
 
     // ---- 扎根：笔记 ----
     createNote: (input) => wrap(() => api.createNote(input)),
@@ -190,6 +205,8 @@ export function createStore(): Store {
     graduateNote: (id, kind) => wrap(() => api.graduateNote(id, kind)),
     weekQuestions: () => wrap(() => api.weekQuestions()),
     openQuestions: () => wrap(() => api.openQuestions()),
+    searchNotes: (params) => wrap(() => api.searchNotes(params)),
+    deleteNote: (id) => wrap(() => api.deleteNote(id)),
 
     // ---- 扎根：周/月回顾 ----
     reviewNext: (type) => wrap(() => api.reviewNext(type)),
@@ -198,6 +215,7 @@ export function createStore(): Store {
 
     // ---- 扎根：习惯 ----
     listHabits: () => wrap(() => api.listHabits()),
+    listHabitLogs: (days) => wrap(async () => (await api.listHabitLogs(days)).items),
     createHabit: (input) => wrap(() => api.createHabit(input)),
     logHabit: (habitId, date) => wrap(() => api.logHabit(habitId, date)),
     undoHabitLog: (habitId, date) => wrap(() => api.undoHabitLog(habitId, date)),
@@ -205,4 +223,5 @@ export function createStore(): Store {
     resumeHabit: (habitId) => wrap(() => api.resumeHabit(habitId)),
     archiveHabit: (habitId) => wrap(() => api.archiveHabit(habitId)),
   }
+  return cachedStore
 }

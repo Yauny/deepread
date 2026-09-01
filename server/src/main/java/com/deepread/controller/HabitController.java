@@ -27,6 +27,15 @@ public class HabitController {
         return Map.of("items", habitService.listAll(LocalDateTime.now()));
     }
 
+    /**
+     * GET /api/habits/logs?days=30 —— 管理台：最近 N 天全部打卡记录。
+     * 路径固定为 logs，不与 /{id}/log 冲突（无单段 /{id} 路由）。
+     */
+    @GetMapping("/logs")
+    public Map<String, Object> logs(@RequestParam(required = false) Integer days) {
+        return Map.of("items", habitService.listLogs(days, LocalDateTime.now()));
+    }
+
     /** POST /api/habits —— 创建（daily / weekly + 周目标 1-7） */
     @PostMapping
     public Habit create(@RequestBody Map<String, Object> body) {

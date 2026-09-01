@@ -41,6 +41,15 @@ public class ReflectionController {
                 str(body.get("linkedGoalId")));
     }
 
+    /**
+     * GET /api/reflections?limit=60 —— 管理台：最近 N 条反思（按日期倒序）。
+     * 路径 /latest 更具体，优先于 /{date}，二者均不受本列表影响。
+     */
+    @GetMapping
+    public Map<String, Object> list(@RequestParam(required = false) Integer limit) {
+        return Map.of("items", reflectionService.listRecent(limit));
+    }
+
     /** GET /api/reflections/latest —— 最近一次反思（回归引导判定） */
     @GetMapping("/latest")
     public Reflection latest() {

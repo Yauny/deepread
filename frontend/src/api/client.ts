@@ -137,6 +137,7 @@ export const api = {
 
   // 看板
   dashboard: () => request<import('../store/types').Dashboard>(`/dashboard`),
+  health: () => request<{ status: string; time?: string }>(`/health`),
   insights: () => request<import('../store/types').Insights>(`/insights`),
   onboardingStatus: () => request<import('../store/types').OnboardingStatus>(`/onboarding`),
 
@@ -213,6 +214,27 @@ export const api = {
   openQuestions: () =>
     request<{ items: import('../store/types').Note[] }>(`/notes/questions`),
 
+  // 笔记管理台（检索 / 删除）
+  searchNotes: (params: { kind?: string; status?: string; q?: string; limit?: number }) => {
+    const qs = new URLSearchParams()
+    if (params.kind) qs.set('kind', params.kind)
+    if (params.status) qs.set('status', params.status)
+    if (params.q) qs.set('q', params.q)
+    if (params.limit) qs.set('limit', String(params.limit))
+    const suffix = qs.toString()
+    return request<{
+      items: import('../store/types').Note[]
+      counts: { total: number; open: number; week: number }
+    }>(`/notes${suffix ? `?${suffix}` : ''}`)
+  },
+  deleteNote: (id: string) => request<void>(`/notes/${id}`, { method: 'DELETE' }),
+
+  // 反思列表（管理台复盘页）
+  listReflections: (limit?: number) =>
+    request<{ items: import('../store/types').Reflection[] }>(
+      `/reflections${limit ? `?limit=${limit}` : ''}`,
+    ),
+
   // 周/月回顾
   reviewNext: (type: 'weekly' | 'monthly') =>
     request<import('../store/types').ReviewNextDue>(`/reviews/next?type=${type}`),
@@ -227,6 +249,10 @@ export const api = {
   // 习惯
   listHabits: () =>
     request<{ items: import('../store/types').Habit[] }>(`/habits`),
+  listHabitLogs: (days?: number) =>
+    request<{ items: import('../store/types').HabitLog[] }>(
+      `/habits/logs${days ? `?days=${days}` : ''}`,
+    ),
   createHabit: (input: {
     name: string
     frequency: 'daily' | 'weekly'

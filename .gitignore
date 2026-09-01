@@ -23,3 +23,14 @@ server/target/
 
 # 环境配置（含数据库密码）
 server/.env
+
+# 运行期上传文件（封面等）
+server/uploads/
+
+# 本地工作区记忆（不入库）
+.workbuddy/
+
+# 临时分析脚本与参考图
+analyze-img.py
+ref-img.bin
+ref-img.png

@@ -79,6 +79,12 @@ public class HabitService {
         return habitMapper.listActiveToday(now.toLocalDate());
     }
 
+    /** 管理台：最近 N 天全部打卡记录（days 越界收敛到 1-365，默认 30） */
+    public List<HabitLog> listLogs(Integer days, LocalDateTime now) {
+        int span = days == null ? 30 : Math.min(Math.max(days, 1), 365);
+        return habitLogMapper.listSince(now.toLocalDate().minusDays(span - 1L));
+    }
+
     /** 打卡（一天一行；重复 → ALREADY_LOGGED） */
     public HabitLog log(String habitId, LocalDate date) {
         Habit habit = getHabit(habitId);

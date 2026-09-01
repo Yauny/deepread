@@ -27,6 +27,10 @@ public interface ReflectionMapper extends BaseMapper<Reflection> {
     @Select("SELECT * FROM reflections ORDER BY ref_date DESC")
     List<Reflection> listAll();
 
+    /** 管理台：最近 N 条反思（按日期倒序） */
+    @Select("SELECT * FROM reflections ORDER BY ref_date DESC LIMIT #{limit}")
+    List<Reflection> listRecent(@Param("limit") int limit);
+
     /** 最近 N 天有反思的天数（静默统计） */
     @Select("SELECT COUNT(*) FROM reflections WHERE ref_date >= #{from}")
     long countSince(@Param("from") LocalDate from);
